@@ -1,1 +1,254 @@
 
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>منوی کافه</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f3ed;color:#263329;font-family:Tahoma,Arial,sans-serif}
+header{background:#243b30;color:white;padding:30px 20px;border-radius:0 0 25px 25px}
+header h1{margin:0 0 10px;font-size:27px}
+header p{font-size:13px;color:#ddd}
+main{max-width:750px;margin:auto;padding:20px 15px 110px}
+h2{font-size:18px}
+#categories{display:flex;gap:8px;overflow:auto;margin:15px 0}
+#categories button{border:1px solid #ddd;background:white;border-radius:25px;padding:10px 15px;white-space:nowrap}
+#categories button.active{background:#243b30;color:white}
+#products{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.product{background:white;border-radius:15px;overflow:hidden;border:1px solid #eee}
+.product img{width:100%;height:130px;object-fit:cover}
+.product .info{padding:12px}
+.product h3{font-size:14px;margin:0 0 8px}
+.product p{font-size:11px;color:#777;min-height:15px}
+.price{font-size:13px;font-weight:bold}
+.add{background:#243b30;color:white;border:0;border-radius:9px;padding:9px 12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#cartButton{position:fixed;bottom:12px;left:12px;right:12px;width:calc(100% - 24px);padding:16px;background:#243b30;color:white;border:0;border-radius:14px;font-size:15px}
+#cartModal{position:fixed;inset:0;background:#0008;display:none;align-items:end;justify-content:center}
+.sheet{background:white;width:100%;max-width:600px;padding:20px;border-radius:22px 22px 0 0;max-height:85vh;overflow:auto}
+.cartline{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #eee}
+.qty button{padding:5px 10px}
+input,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:8px 0;font-family:inherit}
+.submit{width:100%;padding:14px;background:#bd9860;border:0;border-radius:12px;font-family:inherit;font-weight:bold}
+#message{font-size:13px;line-height:2;margin:10px 0}
+@media(min-width:600px){#products{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header>
+<h1 id="cafeName">منوی کافه</h1>
+<p>انتخاب کن، سفارش بده و از لحظاتت لذت ببر.</p>
+<div id="tableInfo">در حال بررسی میز...</div>
+</header>
+
+<main>
+<h2>منوی ما</h2>
+<div id="categories">در حال دریافت دسته‌بندی‌ها...</div>
+<div id="products">در حال بارگذاری...</div>
+</main>
+
+<button id="cartButton">سبد خرید | ۰ تومان</button>
+
+<div id="cartModal">
+<div class="sheet">
+<div class="row">
+<h2>سبد سفارش</h2>
+<button onclick="closeCart()">بستن</button>
+</div>
+<div id="cartItems"></div>
+<h3 id="total">مبلغ کل: ۰ تومان</h3>
+<textarea id="notes" placeholder="توضیحات سفارش (اختیاری)"></textarea>
+<div id="message"></div>
+<button class="submit" id="submitButton" onclick="submitOrder()">ثبت سفارش</button>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://rzbyymqccmnhntdlrfwp.supabase.co";
+const SUPABASE_KEY = "sb_publishable_8h9FGma8bbzqgCQ7lxxOmw__XSfjMUe";
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const qrToken = new URLSearchParams(location.search).get("table");
+let categories=[];
+let products=[];
+let cart={};
+let activeCategory="all";
+
+const fa=n=>new Intl.NumberFormat("fa-IR").format(n);
+const money=n=>fa(n)+" تومان";
+
+function safe(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+async function loadMenu(){
+ const [c,p]=await Promise.all([
+  db.from("categories").select("id,name,sort_order").eq("is_active",true).order("sort_order"),
+  db.from("products").select("id,category_id,name,description,price_toman,image_url").eq("is_active",true)
+ ]);
+
+ if(c.error||p.error){
+  document.getElementById("products").textContent="خطا در دریافت منو. لطفاً دوباره تلاش کنید.";
+  return;
+ }
+
+ categories=c.data||[];
+ products=p.data||[];
+ renderCategories();
+ renderProducts();
+}
+
+function renderCategories(){
+ const box=document.getElementById("categories");
+ box.innerHTML='<button class="'+(activeCategory==="all"?"active":"")+'" data-id="all">همه</button>'+
+ categories.map(c=>'<button class="'+(activeCategory===c.id?"active":"")+'" data-id="'+c.id+'">'+safe(c.name)+'</button>').join("");
+
+ box.querySelectorAll("button").forEach(b=>{
+  b.onclick=()=>{
+   activeCategory=b.dataset.id;
+   renderCategories();
+   renderProducts();
+  };
+ });
+}
+
+function renderProducts(){
+ const list=activeCategory==="all"?products:products.filter(p=>p.category_id===activeCategory);
+ const box=document.getElementById("products");
+
+ if(!list.length){
+  box.textContent="فعلاً محصولی در این دسته وجود ندارد.";
+  return;
+ }
+
+ box.innerHTML=list.map(p=>`
+ <article class="product">
+ ${p.image_url?'<img src="'+safe(p.image_url)+'" alt="'+safe(p.name)+'">':'<div style="height:130px;background:#e8e5dc"></div>'}
+ <div class="info">
+ <h3>${safe(p.name)}</h3>
+ <p>${safe(p.description||"")}</p>
+ <div class="row">
+ <span class="price">${money(Number(p.price_toman))}</span>
+ <button class="add" data-add="${p.id}">افزودن +</button>
+ </div>
+ </div>
+ </article>`).join("");
+
+ box.querySelectorAll("[data-add]").forEach(b=>{
+  b.onclick=()=>addItem(b.dataset.add);
+ });
+}
+
+function addItem(id){
+ const p=products.find(x=>x.id===id);
+ if(!p)return;
+ if(!cart[id])cart[id]={product:p,quantity:0};
+ cart[id].quantity++;
+ updateCart();
+}
+
+function changeQty(id,amount){
+ if(!cart[id])return;
+ cart[id].quantity+=amount;
+ if(cart[id].quantity<=0)delete cart[id];
+ updateCart();
+ renderCart();
+}
+
+function total(){
+ return Object.values(cart).reduce((s,x)=>s+Number(x.product.price_toman)*x.quantity,0);
+}
+
+function updateCart(){
+ const count=Object.values(cart).reduce((s,x)=>s+x.quantity,0);
+ document.getElementById("cartButton").textContent="سبد خرید | "+money(total())+" ("+fa(count)+")";
+ document.getElementById("total").textContent="مبلغ کل: "+money(total());
+}
+
+function renderCart(){
+ const box=document.getElementById("cartItems");
+ const rows=Object.entries(cart);
+
+ box.innerHTML=rows.length?rows.map(([id,x])=>`
+ <div class="cartline">
+ <div>${safe(x.product.name)}<br>${money(Number(x.product.price_toman)*x.quantity)}</div>
+ <div class="qty">
+ <button onclick="changeQty('${id}',-1)">−</button>
+ ${fa(x.quantity)}
+ <button onclick="changeQty('${id}',1)">+</button>
+ </div>
+ </div>`).join(""):"سبد خرید خالی است.";
+
+ updateCart();
+}
+
+document.getElementById("cartButton").onclick=()=>{
+ renderCart();
+ document.getElementById("cartModal").style.display="flex";
+};
+
+function closeCart(){
+ document.getElementById("cartModal").style.display="none";
+}
+
+async function submitOrder(){
+ const message=document.getElementById("message");
+ const button=document.getElementById("submitButton");
+
+ if(!qrToken){
+  message.textContent="لطفاً QR اختصاصی روی میز را اسکن کنید.";
+  return;
+ }
+
+ if(!Object.keys(cart).length){
+  message.textContent="سبد خرید خالی است.";
+  return;
+ }
+
+ button.disabled=true;
+ button.textContent="در حال ثبت سفارش...";
+
+ try{
+  const items=Object.values(cart).map(x=>({
+   product_id:x.product.id,
+   quantity:x.quantity
+  }));
+
+  const {error}=await db.rpc("submit_cafe_order",{
+   p_qr_token:qrToken,
+   p_items:items
+  });
+
+  if(error)throw error;
+
+  cart={};
+  updateCart();
+  renderCart();
+  message.textContent="سفارش شما با موفقیت ثبت شد.";
+  button.textContent="سفارش ثبت شد";
+  return;
+
+ }catch(e){
+  message.textContent="ثبت سفارش ناموفق بود. لطفاً دوباره تلاش کنید.";
+  console.error(e);
+ }finally{
+  if(button.textContent!=="سفارش ثبت شد"){
+   button.disabled=false;
+   button.textContent="ثبت سفارش";
+  }
+ }
+}
+
+document.getElementById("tableInfo").textContent=
+ qrToken?"میز اختصاصی شما":"برای سفارش QR روی میز را اسکن کنید.";
+
+loadMenu();
+</script>
+</body>
+</html>
+
