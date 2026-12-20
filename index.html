@@ -9,7 +9,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<!-- کتابخانه اتصال: اول از فایل خود ریپو، اگر نبود از اینترنت -->
+<script src="supabase.js"></script>
+<script>
+ if(!window.supabase){
+  document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>');
+ }
+</script>
 
 <style>
 :root{
@@ -30,7 +37,7 @@
 html{scroll-behavior:smooth}
 body{
  margin:0;background:var(--bg);color:var(--text);
- font-family:'Vazirmatn',system-ui,sans-serif;
+ font-family:'Vazirmatn',Tahoma,system-ui,sans-serif;
  background-image:
   radial-gradient(900px 420px at 85% -80px,rgba(201,169,97,.10),transparent 70%),
   radial-gradient(700px 500px at 0% 30%,rgba(29,58,43,.55),transparent 70%);
@@ -320,7 +327,17 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:6px 15px 28px
 </div>
 
 <script>
-const SUPABASE_URL = "https://rzbyymqccmnhntdlrfwp.supabase.co";
+/* ==========================================================
+   تنظیمات اتصال
+   بعد از ساختن Worker در Cloudflare، آدرس آن را بین دو
+   کوتیشن زیر بنویسید. مثال:
+   const WORKER_URL = "https://cafe-proxy.example.workers.dev";
+   تا وقتی خالی است، صفحه مستقیم به Supabase وصل می‌شود.
+   ========================================================== */
+const WORKER_URL = "";
+
+const SUPABASE_DIRECT_URL = "https://rzbyymqccmnhntdlrfwp.supabase.co";
+const SUPABASE_URL = WORKER_URL || SUPABASE_DIRECT_URL;
 const SUPABASE_KEY = "sb_publishable_8h9FGma8bbzqgCQ7lxxOmw__XSfjMUe";
 
 const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
