@@ -1,0 +1,316 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>پنل آشپزخانه و باریستا</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f3ee;color:#263329;font-family:Tahoma,Arial,sans-serif}
+header{background:#243b30;color:white;padding:24px 18px}
+header h1{font-size:22px;margin:0 0 8px}
+header p{font-size:12px;color:#ddd;margin:0}
+main{max-width:900px;margin:auto;padding:18px 14px 40px}
+.panel,.order{background:white;border:1px solid #e8e5dc;border-radius:16px;padding:17px;margin:14px 0}
+h2{font-size:17px;margin:0 0 14px}
+.hint{font-size:12px;color:#777;line-height:1.9}
+input{display:block;width:100%;padding:13px;border:1px solid #ddd;border-radius:10px;margin:10px 0;font:inherit}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:11px 15px}
+.primary{background:#243b30;color:white;width:100%}
+.secondary{background:#eeeae1;color:#29372d}
+.done{background:#dcebdd;color:#245b34}
+#loginMessage,#statusMessage{font-size:13px;line-height:1.8;margin-top:10px}
+.orders{display:grid;grid-template-columns:1fr;gap:12px}
+.order{margin:0}
+.orderTop{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #eee;padding-bottom:11px}
+.table{font-size:17px;font-weight:bold}
+.time{font-size:11px;color:#888;margin-top:6px}
+.state{font-size:11px;border-radius:20px;padding:7px 10px;background:#f4ead7;color:#755326}
+.items{padding:10px 0}
+.item{display:flex;justify-content:space-between;gap:10px;padding:7px 0;font-size:13px}
+.notes{background:#f7f5ef;padding:10px;border-radius:9px;font-size:12px;margin:7px 0;color:#625b4f}
+.orderBottom{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
+.total{font-size:13px;font-weight:bold}
+.empty{background:white;border:1px dashed #d8d2c5;padding:28px;border-radius:14px;text-align:center;color:#777;font-size:13px}
+.hidden{display:none!important}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+@media(min-width:650px){.orders{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+
+<header>
+<h1>آشپزخانه و باریستا</h1>
+<p>مدیریت سفارش‌های ثبت‌شده کافه</p>
+</header>
+
+<main>
+<section class="panel" id="loginPanel">
+<h2>ورود کارکنان</h2>
+<p class="hint">با حساب کاربری کارکنان وارد شوید.</p>
+<form id="loginForm">
+<input id="email" type="email" placeholder="ایمیل" required>
+<input id="password" type="password" placeholder="رمز عبور" required>
+<button class="primary" type="submit" id="loginButton">ورود به پنل</button>
+</form>
+<div id="loginMessage"></div>
+</section>
+
+<section id="dashboard" class="hidden">
+<div class="panel toolbar">
+<div>
+<h2 style="margin-bottom:5px">سفارش‌ها</h2>
+<div class="hint" id="connection">در حال اتصال...</div>
+</div>
+<button class="secondary" id="refreshButton">به‌روزرسانی</button>
+<button class="secondary" id="logoutButton">خروج</button>
+</div>
+<div id="statusMessage"></div>
+<div class="orders" id="orders">
+<div class="empty">در حال دریافت سفارش‌ها...</div>
+</div>
+</section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL="https://rzbyymqccmnhntdlrfwp.supabase.co";
+const SUPABASE_KEY="sb_publishable_8h9FGma8bbzqgCQ7lxxOmw__XSfjMUe";
+
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+const fa=n=>new Intl.NumberFormat("fa-IR").format(n);
+const money=n=>fa(Number(n)||0)+" تومان";
+
+let channel=null;
+
+function msg(id,text){
+ $(id).textContent=text;
+}
+
+function safe(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function showDashboard(){
+ $("loginPanel").classList.add("hidden");
+ $("dashboard").classList.remove("hidden");
+}
+
+function showLogin(){
+ $("dashboard").classList.add("hidden");
+ $("loginPanel").classList.remove("hidden");
+}
+
+async function checkKitchenRole(){
+ const {data:admin,error:e1}=await db.rpc(
+  "has_cafe_role",
+  {required_role:"admin"}
+ );
+ if(e1)throw e1;
+ if(admin===true)return true;
+
+ const {data:kitchen,error:e2}=await db.rpc(
+  "has_cafe_role",
+  {required_role:"kitchen"}
+ );
+ if(e2)throw e2;
+
+ return kitchen===true;
+}
+
+async function loadOrders(){
+ $("orders").innerHTML=
+ '<div class="empty">در حال دریافت سفارش‌ها...</div>';
+
+ const {data,error}=await db
+ .from("orders")
+ .select(`
+  id,status,total_toman,notes,created_at,
+  cafe_tables(table_number,name),
+  order_items(product_name,quantity,unit_price_toman,subtotal_toman)
+ `)
+ .order("created_at",{ascending:false})
+ .limit(60);
+
+ if(error){
+  $("orders").innerHTML=
+  '<div class="empty">دریافت سفارش‌ها ناموفق بود. دسترسی دیتابیس را بررسی کنید.</div>';
+  console.error(error);
+  return;
+ }
+
+ const list=data||[];
+
+ if(!list.length){
+  $("orders").innerHTML=
+  '<div class="empty">هنوز سفارشی ثبت نشده است.</div>';
+  return;
+ }
+
+ list.sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+
+ $("orders").innerHTML=list.map(o=>{
+  const tableName=o.cafe_tables?.name||("میز "+(o.cafe_tables?.table_number??"؟"));
+  const items=o.order_items||[];
+  const date=new Date(o.created_at).toLocaleString("fa-IR");
+  const served=o.status==="served";
+
+  return `
+  <article class="order">
+   <div class="orderTop">
+    <div>
+     <div class="table">${safe(tableName)}</div>
+     <div class="time">${date}</div>
+    </div>
+    <span class="state">
+     ${served?"تحویل داده شد":"سفارش جدید"}
+    </span>
+   </div>
+
+   <div class="items">
+    ${items.map(i=>`
+     <div class="item">
+      <span>${safe(i.product_name)} × ${fa(i.quantity)}</span>
+      <strong>${money(i.subtotal_toman)}</strong>
+     </div>
+    `).join("")}
+   </div>
+
+   ${o.notes?'<div class="notes">توضیحات: '+safe(o.notes)+'</div>':''}
+
+   <div class="orderBottom">
+    <span class="total">${money(o.total_toman)}</span>
+    ${served
+      ?'<span class="hint">تکمیل شده</span>'
+      :'<button class="done" data-done="'+o.id+'">تحویل داده شد</button>'}
+   </div>
+  </article>
+  `;
+ }).join("");
+
+ $("orders").querySelectorAll("[data-done]").forEach(b=>{
+  b.addEventListener("click",()=>markServed(b.dataset.done,b));
+ });
+}
+
+async function markServed(id,button){
+ if(!confirm("این سفارش تحویل داده شده است؟"))return;
+
+ button.disabled=true;
+ button.textContent="در حال ثبت...";
+
+ const {error}=await db.rpc(
+  "mark_order_served",
+  {p_order_id:id}
+ );
+
+ if(error){
+  alert("ثبت وضعیت انجام نشد. لطفاً دوباره تلاش کنید.");
+  console.error(error);
+  button.disabled=false;
+  button.textContent="تحویل داده شد";
+  return;
+ }
+
+ msg("statusMessage","وضعیت سفارش با موفقیت به‌روزرسانی شد.");
+ await loadOrders();
+}
+
+function subscribe(){
+ if(channel)db.removeChannel(channel);
+
+ channel=db.channel("kitchen-live-orders")
+ .on("postgres_changes",{
+  event:"*",
+  schema:"public",
+  table:"orders"
+ },loadOrders)
+ .on("postgres_changes",{
+  event:"*",
+  schema:"public",
+  table:"order_items"
+ },loadOrders)
+ .subscribe(status=>{
+  msg(
+   "connection",
+   status==="SUBSCRIBED"
+    ?"اتصال زنده برقرار است"
+    :"وضعیت اتصال: "+status
+  );
+ });
+}
+
+async function startSession(){
+ const {data:{session}}=await db.auth.getSession();
+
+ if(!session){
+  showLogin();
+  return;
+ }
+
+ try{
+  const allowed=await checkKitchenRole();
+
+  if(!allowed){
+   await db.auth.signOut();
+   showLogin();
+   msg(
+    "loginMessage",
+    "این حساب دسترسی آشپزخانه ندارد. مدیر باید نقش kitchen را فعال کند."
+   );
+   return;
+  }
+
+  showDashboard();
+  await loadOrders();
+  subscribe();
+
+ }catch(e){
+  showLogin();
+  msg("loginMessage","بررسی دسترسی ناموفق بود. دوباره وارد شوید.");
+  console.error(e);
+ }
+}
+
+$("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+
+ $("loginButton").disabled=true;
+ msg("loginMessage","در حال ورود...");
+
+ const {error}=await db.auth.signInWithPassword({
+  email:$("email").value.trim(),
+  password:$("password").value
+ });
+
+ $("loginButton").disabled=false;
+
+ if(error){
+  msg("loginMessage","ورود ناموفق بود. ایمیل و رمز عبور را بررسی کنید.");
+  return;
+ }
+
+ await startSession();
+});
+
+$("refreshButton").addEventListener("click",loadOrders);
+
+$("logoutButton").addEventListener("click",async()=>{
+ if(channel){
+  await db.removeChannel(channel);
+  channel=null;
+ }
+
+ await db.auth.signOut();
+ showLogin();
+ msg("loginMessage","از حساب خارج شدید.");
+});
+
+startSession();
+</script>
+</body>
+</html>
