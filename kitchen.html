@@ -126,13 +126,15 @@ async function loadOrders(){
  $("orders").innerHTML=
  '<div class="empty">در حال دریافت سفارش‌ها...</div>';
 
- const {data,error}=await db
+const {data,error}=await db
  .from("orders")
  .select(`
   id,status,total_toman,notes,created_at,
   cafe_tables(table_number,name),
+  table_sessions!inner(status),
   order_items(product_name,quantity,unit_price_toman,subtotal_toman)
  `)
+ .eq("table_sessions.status","open")
  .order("created_at",{ascending:false})
  .limit(60);
 
@@ -234,6 +236,7 @@ function subscribe(){
   schema:"public",
   table:"order_items"
  },loadOrders)
+ .on("postgres_changes", {event:"*",schema:"public",table:"table_sessions"},loadOrders) 
  .subscribe(status=>{
   msg(
    "connection",
