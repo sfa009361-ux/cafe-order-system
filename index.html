@@ -234,7 +234,7 @@ async function submitOrder(){
   return;
 
  }catch(e){
-  message.textContent="ثبت سفارش ناموفق بود. لطفاً دوباره تلاش کنید.";
+message.textContent="خطای ثبت سفارش: "+(e.message||JSON.stringify(e));
   console.error(e);
  }finally{
   if(button.textContent!=="سفارش ثبت شد"){
