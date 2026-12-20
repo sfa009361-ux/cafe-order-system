@@ -2,214 +2,252 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#263b2e">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b100d">
 <title>بانوی ایرانی</title>
 
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 :root{
- --green:#263b2e;
- --green2:#344b3b;
- --olive:#687454;
- --cream:#f5f1e7;
- --paper:#fffdf7;
- --gold:#b99a61;
- --gold-light:#d9c394;
- --text:#302f26;
- --muted:#898778;
- --border:#e7e1d3;
+ --bg:#0b100d;
+ --bg2:#101813;
+ --card:#141e17;
+ --green:#1d3a2b;
+ --green-d:#142a1f;
+ --gold:#c9a961;
+ --gold-l:#e8d6a6;
+ --text:#f2ecdc;
+ --muted:#9b9d8d;
+ --line:rgba(201,169,97,.18);
+ --ok:#8fc39a;
+ --err:#e58a7b;
 }
-*{box-sizing:border-box}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
 body{
- margin:0;
- background:var(--cream);
- color:var(--text);
- font-family:'Vazirmatn',sans-serif;
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:'Vazirmatn',system-ui,sans-serif;
+ background-image:
+  radial-gradient(900px 420px at 85% -80px,rgba(201,169,97,.10),transparent 70%),
+  radial-gradient(700px 500px at 0% 30%,rgba(29,58,43,.55),transparent 70%);
+ background-attachment:fixed;
+ min-height:100vh;
 }
 button{font-family:inherit;cursor:pointer}
+button:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+/* ---------- Header ---------- */
 header{
- background:var(--green);
- color:white;
- padding:23px 20px 34px;
- border-radius:0 0 30px 30px;
+ position:relative;
+ padding:calc(22px + env(safe-area-inset-top,0px)) 20px 40px;
+ background:linear-gradient(180deg,var(--green) 0%,var(--green-d) 100%);
+ border-bottom:1px solid var(--line);
+ border-radius:0 0 34px 34px;
+ overflow:hidden;
 }
-.top{
- max-width:680px;
- margin:auto;
- display:flex;
- justify-content:space-between;
- align-items:center;
+header::before{
+ content:"";position:absolute;inset:12px;
+ border:1px solid var(--line);border-radius:0 0 26px 26px;
+ pointer-events:none;
 }
+header::after{
+ content:"";position:absolute;left:-60px;top:-60px;width:220px;height:220px;
+ border:1px solid var(--line);border-radius:50%;
+ box-shadow:0 0 0 22px rgba(201,169,97,.04),0 0 0 44px rgba(201,169,97,.03);
+ pointer-events:none;
+}
+.top,.hero{position:relative;z-index:1;max-width:680px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .brand{display:flex;align-items:center;gap:12px}
 .logo{
- width:47px;height:47px;
+ width:48px;height:48px;border-radius:50%;
  border:1px solid var(--gold);
- border-radius:50%;
  display:grid;place-items:center;
- color:var(--gold-light);
- font-size:25px;
+ color:var(--gold-l);font-size:24px;font-weight:700;
+ background:rgba(11,16,13,.45);
 }
-.brand h1{font-size:18px;margin:0;font-weight:700}
-.brand small{font-size:10px;color:#c5c9b9;letter-spacing:1px}
+.brand h1{margin:0;font-size:19px;font-weight:700;color:var(--gold-l)}
+.brand small{display:block;font-size:11px;color:#b6bba9;margin-top:2px}
 .table-tag{
- border:1px solid #71806d;
- color:var(--gold-light);
- border-radius:30px;
- padding:7px 13px;
- font-size:12px;
+ border:1px solid var(--gold);color:var(--gold-l);
+ border-radius:30px;padding:7px 14px;font-size:12px;
+ background:rgba(11,16,13,.45);white-space:nowrap;
 }
-.hero{max-width:680px;margin:35px auto 0}
-.hero small{color:var(--gold-light);font-size:12px}
-.hero h2{font-size:27px;line-height:1.8;margin:8px 0;font-weight:600}
-.hero p{font-size:12px;color:#d0d2c7;margin:0}
-main{max-width:680px;margin:auto;padding:23px 16px 110px}
-.section-title{
- display:flex;justify-content:space-between;
- align-items:center;margin:8px 0 15px;
+.hero{margin-top:38px;text-align:center}
+.hero .line{
+ display:flex;align-items:center;justify-content:center;gap:10px;
+ color:var(--gold);font-size:12px;
 }
-.section-title h3{font-size:16px;margin:0}
-.section-title span{font-size:11px;color:var(--muted)}
+.hero .line::before,.hero .line::after{
+ content:"";height:1px;width:46px;
+ background:linear-gradient(90deg,transparent,var(--gold));
+}
+.hero .line::after{transform:scaleX(-1)}
+.hero h2{
+ font-size:30px;line-height:1.7;margin:14px 0 8px;font-weight:600;
+ color:var(--gold-l);
+}
+.hero p{margin:0;font-size:13px;color:#c3c7b8}
+
+/* ---------- Categories ---------- */
+.cat-wrap{
+ position:sticky;top:0;z-index:5;
+ background:rgba(11,16,13,.82);
+ backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+ border-bottom:1px solid var(--line);
+ padding-top:env(safe-area-inset-top,0px);
+}
 .categories{
+ max-width:680px;margin:auto;
  display:flex;gap:9px;overflow-x:auto;
- padding:3px 0 18px;scrollbar-width:none;
+ padding:13px 16px;scrollbar-width:none;
 }
 .categories::-webkit-scrollbar{display:none}
 .cat-btn{
- white-space:nowrap;
- border:1px solid var(--border);
- background:var(--paper);
- color:var(--text);
- padding:9px 17px;
- border-radius:30px;
- font-size:12px;
+ white-space:nowrap;flex:0 0 auto;
+ border:1px solid var(--line);background:transparent;color:#d4d1c0;
+ padding:9px 18px;border-radius:30px;font-size:13px;
+ transition:background .2s,color .2s,border-color .2s;
 }
 .cat-btn.active{
- background:var(--green);
- color:var(--gold-light);
- border-color:var(--green);
+ background:linear-gradient(135deg,var(--gold-l),var(--gold));
+ color:#1a1710;border-color:transparent;font-weight:600;
 }
-.products{
- display:grid;
- grid-template-columns:repeat(2,minmax(0,1fr));
- gap:13px;
-}
+
+/* ---------- Products ---------- */
+main{max-width:680px;margin:auto;padding:22px 16px 130px}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin:0 2px 16px}
+.section-title h3{margin:0;font-size:18px;color:var(--gold-l);font-weight:600}
+.section-title span{font-size:12px;color:var(--muted)}
+.products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .product{
- background:var(--paper);
- border:1px solid var(--border);
- border-radius:17px;
- overflow:hidden;
+ background:linear-gradient(180deg,var(--card),var(--bg2));
+ border:1px solid var(--line);border-radius:20px;
+ overflow:hidden;display:flex;flex-direction:column;
 }
-.product-img{
- width:100%;
- aspect-ratio:1.2;
- object-fit:cover;
- display:block;
- background:#e9e5d8;
+.img-box{position:relative;aspect-ratio:1/1;background:#18221b}
+.product-img{width:100%;height:100%;object-fit:cover;display:block}
+.img-box::after{
+ content:"";position:absolute;inset:auto 0 0 0;height:45%;
+ background:linear-gradient(0deg,var(--card),transparent);
 }
-.product-info{padding:12px}
-.product h4{font-size:13px;margin:0 0 6px}
+.img-box.noimg{display:grid;place-items:center;color:var(--gold);font-size:34px;opacity:.55}
+.product-info{padding:6px 13px 14px;display:flex;flex-direction:column;flex:1}
+.product h4{font-size:14px;margin:0 0 6px;font-weight:600;line-height:1.7;color:var(--text)}
 .description{
- color:var(--muted);
- font-size:10px;
- line-height:1.8;
- min-height:20px;
+ color:var(--muted);font-size:11px;line-height:1.9;min-height:21px;
+ display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
 }
 .product-bottom{
- display:flex;align-items:center;
- justify-content:space-between;
- margin-top:12px;gap:5px;
+ display:flex;align-items:center;justify-content:space-between;
+ margin-top:auto;padding-top:13px;gap:6px;
+ border-top:1px dashed var(--line);margin-top:12px;
 }
-.price{font-size:12px;font-weight:700}
+.price{font-size:13px;font-weight:700;color:var(--gold-l);line-height:1.5}
+.price small{font-size:10px;font-weight:400;color:var(--muted);margin-right:3px}
 .add-btn{
- border:0;background:var(--green);
- color:var(--gold-light);
- width:32px;height:32px;
- border-radius:10px;font-size:20px;
+ border:0;width:34px;height:34px;border-radius:50%;font-size:21px;line-height:1;
+ background:linear-gradient(135deg,var(--gold-l),var(--gold));color:#1a1710;
+ font-weight:600;transition:transform .15s;
 }
+.add-btn:active{transform:scale(.9)}
+.stepper{
+ display:flex;align-items:center;gap:2px;
+ border:1px solid var(--gold);border-radius:30px;padding:2px;
+}
+.stepper button{
+ width:28px;height:28px;border:0;border-radius:50%;
+ background:var(--green);color:var(--gold-l);font-size:17px;line-height:1;
+}
+.stepper span{min-width:22px;text-align:center;font-size:13px;font-weight:600;color:var(--gold-l)}
+
 .empty{
- grid-column:1/-1;
- text-align:center;
- padding:35px 10px;
- color:var(--muted);
- font-size:13px;
+ grid-column:1/-1;text-align:center;padding:44px 12px;
+ color:var(--muted);font-size:13px;line-height:2;
 }
+.skeleton{height:250px;border-radius:20px;border:1px solid var(--line);
+ background:linear-gradient(100deg,var(--card) 30%,#1b281f 50%,var(--card) 70%);
+ background-size:200% 100%;animation:sh 1.4s infinite linear}
+@keyframes sh{to{background-position:-200% 0}}
+
+/* ---------- Floating cart ---------- */
 .floating-cart{
- position:fixed;bottom:18px;
- left:16px;right:16px;
- max-width:650px;margin:auto;
- background:var(--green);
- color:white;border:1px solid #53634f;
- border-radius:16px;padding:14px 18px;
- display:flex;justify-content:space-between;
- align-items:center;
- box-shadow:0 8px 30px #263b2e30;
+ position:fixed;left:16px;right:16px;max-width:648px;margin:auto;
+ bottom:calc(16px + env(safe-area-inset-bottom,0px));
+ display:flex;justify-content:space-between;align-items:center;
+ background:linear-gradient(135deg,var(--gold-l),var(--gold));
+ color:#1a1710;border:0;border-radius:18px;padding:14px 18px;
+ box-shadow:0 10px 34px rgba(0,0,0,.55);
+ transform:translateY(140%);transition:transform .3s ease;z-index:6;
 }
-.floating-cart strong{font-size:13px}
-.floating-cart span{font-size:12px;color:var(--gold-light)}
+.floating-cart.show{transform:none}
+.floating-cart strong{font-size:14px;font-weight:700}
+.floating-cart span{font-size:13px;font-weight:600}
+
+/* ---------- Cart sheet ---------- */
 .modal-bg{
- position:fixed;inset:0;background:#0008;
- display:none;align-items:flex-end;
- justify-content:center;z-index:10;
+ position:fixed;inset:0;background:rgba(0,0,0,.65);
+ display:none;align-items:flex-end;justify-content:center;z-index:20;
 }
 .modal-bg.show{display:flex}
 .modal{
- background:var(--paper);
- width:100%;max-width:680px;
- max-height:85vh;overflow:auto;
- border-radius:24px 24px 0 0;
- padding:22px 18px 30px;
+ width:100%;max-width:680px;max-height:88vh;overflow:auto;
+ background:linear-gradient(180deg,#16211a,var(--bg));
+ border:1px solid var(--line);border-bottom:0;
+ border-radius:26px 26px 0 0;
+ padding:22px 18px calc(26px + env(safe-area-inset-bottom,0px));
+ animation:up .28s ease;
 }
-.modal-head{
- display:flex;justify-content:space-between;
- align-items:center;margin-bottom:18px;
-}
-.modal-head h3{margin:0;font-size:17px}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.modal-head h3{margin:0;font-size:18px;color:var(--gold-l)}
 .close{
- border:0;background:#eeeade;
- width:32px;height:32px;border-radius:50%;
+ border:1px solid var(--line);background:transparent;color:var(--gold-l);
+ width:34px;height:34px;border-radius:50%;font-size:20px;line-height:1;
 }
 .cart-item{
- display:flex;justify-content:space-between;
- align-items:center;padding:12px 0;
- border-bottom:1px solid var(--border);gap:10px;
+ display:flex;align-items:center;gap:12px;padding:13px 0;
+ border-bottom:1px solid var(--line);
 }
-.cart-item h4{font-size:13px;margin:0 0 5px}
-.cart-item small{color:var(--muted);font-size:11px}
-.quantity{display:flex;align-items:center;gap:10px}
-.quantity button{
- width:28px;height:28px;border:0;
- border-radius:8px;background:#eeeade;
+.thumb{
+ width:52px;height:52px;border-radius:12px;object-fit:cover;flex:0 0 auto;
+ background:#18221b;border:1px solid var(--line);
 }
+.cart-info{flex:1;min-width:0}
+.cart-info h4{font-size:13px;margin:0 0 4px;font-weight:600}
+.cart-info small{color:var(--gold);font-size:12px}
 .total{
- display:flex;justify-content:space-between;
- padding:18px 0;font-weight:700;
+ display:flex;justify-content:space-between;align-items:center;
+ padding:18px 2px 14px;font-weight:600;font-size:15px;
 }
+.total #cartTotal{color:var(--gold-l);font-size:17px;font-weight:700}
 .notes{
- width:100%;height:75px;
- border:1px solid var(--border);
- border-radius:12px;padding:12px;
- font-family:inherit;background:white;resize:vertical;
+ width:100%;height:78px;resize:vertical;
+ border:1px solid var(--line);border-radius:14px;padding:12px;
+ font-family:inherit;font-size:13px;color:var(--text);
+ background:rgba(255,255,255,.04);
 }
+.notes::placeholder{color:var(--muted)}
+.message{text-align:center;font-size:13px;min-height:20px;margin:12px 0 2px;color:var(--err)}
 .submit{
- width:100%;border:0;
- background:var(--green);
- color:var(--gold-light);
- border-radius:13px;padding:15px;
- margin-top:14px;font-size:14px;font-weight:600;
+ width:100%;border:0;border-radius:15px;padding:15px;margin-top:8px;
+ font-size:15px;font-weight:700;color:#1a1710;
+ background:linear-gradient(135deg,var(--gold-l),var(--gold));
 }
-.message{
- text-align:center;font-size:12px;
- margin:12px 0;color:#a34c3d;
-}
-footer{
- text-align:center;color:var(--muted);
- font-size:10px;padding:15px;
-}
+.submit:disabled{opacity:.6}
+
+footer{text-align:center;color:var(--muted);font-size:11px;padding:6px 15px 28px}
+
 @media(min-width:560px){
  .products{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .hero h2{font-size:34px}
+}
+@media(prefers-reduced-motion:reduce){
+ *{animation:none!important;transition:none!important}
 }
 </style>
 </head>
@@ -222,18 +260,24 @@ footer{
    <div class="logo">ب</div>
    <div>
     <h1>بانوی ایرانی</h1>
-    <small>CAFE & RESTAURANT</small>
+    <small>کافه و رستوران</small>
    </div>
   </div>
   <div class="table-tag" id="tableLabel">منوی کافه</div>
  </div>
 
  <div class="hero">
-  <small>به بانوی ایرانی خوش آمدید</small>
+  <div class="line">به بانوی ایرانی خوش آمدید</div>
   <h2>طعم لحظه‌های<br>ماندگار</h2>
   <p>با آرامش انتخاب کنید، سفارش دهید و لذت ببرید.</p>
  </div>
 </header>
+
+<div class="cat-wrap">
+ <div class="categories" id="categories">
+  <button class="cat-btn active" onclick="selectCategory('all')">همه</button>
+ </div>
+</div>
 
 <main>
  <div class="section-title">
@@ -241,25 +285,24 @@ footer{
   <span>انتخابی برای سلیقه شما</span>
  </div>
 
- <div class="categories" id="categories">
-  <button class="cat-btn active" onclick="selectCategory('all')">همه</button>
- </div>
-
  <div class="products" id="products">
-  <div class="empty">در حال دریافت منو...</div>
+  <div class="skeleton"></div><div class="skeleton"></div>
+  <div class="skeleton"></div><div class="skeleton"></div>
  </div>
 </main>
 
-<button class="floating-cart" onclick="openCart()">
+<footer>بانوی ایرانی · تجربه‌ای به‌یادماندنی</footer>
+
+<button class="floating-cart" id="floatingCart" onclick="openCart()">
  <strong>مشاهده سبد خرید</strong>
  <span id="cartSummary">۰ محصول | ۰ تومان</span>
 </button>
 
 <div class="modal-bg" id="cartModal" onclick="outsideClose(event)">
- <div class="modal">
+ <div class="modal" role="dialog" aria-label="سبد خرید">
   <div class="modal-head">
    <h3>سبد خرید شما</h3>
-   <button class="close" onclick="closeCart()">×</button>
+   <button class="close" onclick="closeCart()" aria-label="بستن">×</button>
   </div>
 
   <div id="cartItems"></div>
@@ -269,15 +312,12 @@ footer{
    <span id="cartTotal">۰ تومان</span>
   </div>
 
-  <textarea class="notes" id="orderNotes"
-   placeholder="توضیحات سفارش (اختیاری)"></textarea>
+  <textarea class="notes" id="orderNotes" placeholder="توضیحات سفارش (اختیاری)"></textarea>
 
   <div class="message" id="orderMessage"></div>
   <button class="submit" id="submitBtn" onclick="submitOrder()">ثبت سفارش</button>
  </div>
 </div>
-
-<footer>بانوی ایرانی · تجربه‌ای به‌یادماندنی</footer>
 
 <script>
 const SUPABASE_URL = "https://rzbyymqccmnhntdlrfwp.supabase.co";
@@ -297,14 +337,11 @@ const money = n => Number(n||0).toLocaleString("fa-IR");
 
 function escapeHTML(value){
  return String(value??"").replace(/[&<>"']/g,char=>({
-  "&":"&amp;",
-  "<":"&lt;",
-  ">":"&gt;",
-  '"':"&quot;",
-  "'":"&#039;"
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
  }[char]));
 }
 
+/* ---------- Menu ---------- */
 async function loadMenu(){
  const productArea=document.getElementById("products");
 
@@ -314,14 +351,8 @@ async function loadMenu(){
   }
 
   const [catRes,prodRes]=await Promise.all([
-   db.from("categories")
-    .select("*")
-    .eq("is_active",true)
-    .order("sort_order"),
-   db.from("products")
-    .select("*")
-    .eq("is_active",true)
-    .order("created_at",{ascending:false})
+   db.from("categories").select("*").eq("is_active",true).order("sort_order"),
+   db.from("products").select("*").eq("is_active",true).order("created_at",{ascending:false})
   ]);
 
   if(catRes.error)throw catRes.error;
@@ -353,7 +384,7 @@ function renderCategories(){
 
  categories.forEach(cat=>{
   const button=document.createElement("button");
-  button.className="cat-btn "+(selectedCategory===cat.id?"active":"");
+  button.className="cat-btn "+(String(selectedCategory)===String(cat.id)?"active":"");
   button.textContent=cat.name;
   button.onclick=()=>selectCategory(cat.id);
   el.appendChild(button);
@@ -364,6 +395,19 @@ function selectCategory(id){
  selectedCategory=id;
  renderCategories();
  renderProducts();
+}
+
+function cardControl(id){
+ const item=cart.find(x=>String(x.id)===String(id));
+ if(!item){
+  return `<button class="add-btn" data-act="add" aria-label="افزودن به سبد">+</button>`;
+ }
+ return `
+  <div class="stepper">
+   <button data-act="plus" aria-label="افزودن">+</button>
+   <span>${money(item.quantity)}</span>
+   <button data-act="minus" aria-label="کم کردن">−</button>
+  </div>`;
 }
 
 function renderProducts(){
@@ -383,10 +427,11 @@ function renderProducts(){
  list.forEach(p=>{
   const card=document.createElement("article");
   card.className="product";
+  card.dataset.id=p.id;
 
   const image=p.image_url
-   ?`<img class="product-img" src="${escapeHTML(p.image_url)}" alt="${escapeHTML(p.name)}" loading="lazy">`
-   :`<div class="product-img"></div>`;
+   ?`<div class="img-box"><img class="product-img" src="${escapeHTML(p.image_url)}" alt="${escapeHTML(p.name)}" loading="lazy"></div>`
+   :`<div class="img-box noimg">✦</div>`;
 
   card.innerHTML=`
    ${image}
@@ -394,17 +439,36 @@ function renderProducts(){
     <h4>${escapeHTML(p.name)}</h4>
     <div class="description">${escapeHTML(p.description||"")}</div>
     <div class="product-bottom">
-     <span class="price">${money(p.price_toman)} تومان</span>
-     <button class="add-btn" aria-label="افزودن به سبد">+</button>
+     <span class="price">${money(p.price_toman)}<small>تومان</small></span>
+     <span class="ctrl">${cardControl(p.id)}</span>
     </div>
    </div>
   `;
 
-  card.querySelector(".add-btn").onclick=()=>addToCart(p.id);
   el.appendChild(card);
  });
 }
 
+/* یک شنونده برای همه دکمه‌های کارت‌ها */
+document.getElementById("products").addEventListener("click",e=>{
+ const btn=e.target.closest("button[data-act]");
+ if(!btn)return;
+ const card=btn.closest(".product");
+ if(!card)return;
+ const id=card.dataset.id;
+ if(btn.dataset.act==="minus")changeQuantity(id,-1);
+ else if(btn.dataset.act==="plus")changeQuantity(id,1);
+ else addToCart(id);
+});
+
+function syncCards(){
+ document.querySelectorAll("#products .product").forEach(card=>{
+  const ctrl=card.querySelector(".ctrl");
+  if(ctrl)ctrl.innerHTML=cardControl(card.dataset.id);
+ });
+}
+
+/* ---------- Cart ---------- */
 function addToCart(id){
  const product=products.find(p=>String(p.id)===String(id));
  if(!product)return;
@@ -437,8 +501,11 @@ function renderCart(){
  document.getElementById("cartSummary").textContent=
   `${money(count)} محصول | ${money(total)} تومان`;
 
- document.getElementById("cartTotal").textContent=
-  `${money(total)} تومان`;
+ document.getElementById("cartTotal").textContent=`${money(total)} تومان`;
+
+ document.getElementById("floatingCart").classList.toggle("show",count>0);
+
+ syncCards();
 
  const el=document.getElementById("cartItems");
 
@@ -453,15 +520,20 @@ function renderCart(){
   const row=document.createElement("div");
   row.className="cart-item";
 
+  const thumb=item.image_url
+   ?`<img class="thumb" src="${escapeHTML(item.image_url)}" alt="">`
+   :`<div class="thumb"></div>`;
+
   row.innerHTML=`
-   <div>
+   ${thumb}
+   <div class="cart-info">
     <h4>${escapeHTML(item.name)}</h4>
     <small>${money(item.price_toman)} تومان</small>
    </div>
-   <div class="quantity">
-    <button class="minus">−</button>
+   <div class="stepper">
+    <button class="plus" aria-label="افزودن">+</button>
     <span>${money(item.quantity)}</span>
-    <button class="plus">+</button>
+    <button class="minus" aria-label="کم کردن">−</button>
    </div>
   `;
 
@@ -479,12 +551,14 @@ function openCart(){
 
 function closeCart(){
  document.getElementById("cartModal").classList.remove("show");
+ if(!cart.length)document.getElementById("floatingCart").classList.remove("show");
 }
 
 function outsideClose(event){
  if(event.target.id==="cartModal")closeCart();
 }
 
+/* ---------- Order ---------- */
 async function submitOrder(){
  const message=document.getElementById("orderMessage");
  const button=document.getElementById("submitBtn");
@@ -521,7 +595,7 @@ async function submitOrder(){
   renderCart();
 
   document.getElementById("orderNotes").value="";
-  message.style.color="#4c7652";
+  message.style.color="var(--ok)";
   message.textContent="سفارش شما با موفقیت ثبت شد.";
 
   button.textContent="سفارش ثبت شد";
@@ -536,7 +610,7 @@ async function submitOrder(){
 
  }catch(error){
   console.error("Order submission error:",error);
-  message.style.color="#a34c3d";
+  message.style.color="var(--err)";
   message.textContent="ثبت سفارش انجام نشد. لطفاً دوباره تلاش کنید.";
   button.disabled=false;
   button.textContent="ثبت سفارش";
