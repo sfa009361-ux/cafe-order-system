@@ -1,0 +1,323 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>پنل صندوق کافه</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f3ee;color:#263329;font-family:Tahoma,Arial,sans-serif}
+header{background:#243b30;color:white;padding:24px 18px}
+header h1{font-size:22px;margin:0 0 8px}
+header p{font-size:12px;color:#ddd;margin:0}
+main{max-width:950px;margin:auto;padding:18px 14px 40px}
+.panel,.tableCard{background:white;border:1px solid #e8e5dc;border-radius:16px;padding:17px;margin:14px 0}
+h2{font-size:17px;margin:0 0 14px}
+input{display:block;width:100%;padding:13px;border:1px solid #ddd;border-radius:10px;margin:10px 0;font:inherit}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:11px 15px}
+.primary{background:#243b30;color:white;width:100%}
+.secondary{background:#eeeae1;color:#29372d}
+.settle{background:#dcebdd;color:#245b34}
+.hint{font-size:12px;color:#777;line-height:1.9}
+#loginMessage,#statusMessage{font-size:13px;line-height:1.8;margin-top:10px}
+.hidden{display:none!important}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.tables{display:grid;grid-template-columns:1fr;gap:12px}
+.tableCard{margin:0}
+.tableHead{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee;padding-bottom:12px}
+.tableName{font-size:17px;font-weight:bold}
+.open{background:#f4ead7;color:#755326;border-radius:20px;padding:6px 10px;font-size:11px}
+.line{display:flex;justify-content:space-between;gap:10px;padding:8px 0;font-size:13px}
+.total{display:flex;justify-content:space-between;font-weight:bold;border-top:1px solid #eee;padding-top:13px;margin-top:8px}
+.empty{background:white;border:1px dashed #d8d2c5;padding:28px;border-radius:14px;text-align:center;color:#777;font-size:13px}
+.settle{width:100%;margin-top:14px;padding:13px}
+@media(min-width:650px){.tables{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+
+<header>
+<h1>صندوق کافه</h1>
+<p>مدیریت صورت‌حساب و تسویه میزها</p>
+</header>
+
+<main>
+
+<section class="panel" id="loginPanel">
+<h2>ورود صندوق‌دار</h2>
+<p class="hint">با حساب کاربری صندوق وارد شوید.</p>
+<form id="loginForm">
+<input id="email" type="email" placeholder="ایمیل" required>
+<input id="password" type="password" placeholder="رمز عبور" required>
+<button class="primary" id="loginButton" type="submit">ورود به صندوق</button>
+</form>
+<div id="loginMessage"></div>
+</section>
+
+<section id="dashboard" class="hidden">
+<div class="panel toolbar">
+<div>
+<h2 style="margin-bottom:5px">میزهای فعال</h2>
+<div class="hint" id="connection">در حال اتصال...</div>
+</div>
+<button class="secondary" id="refreshButton">به‌روزرسانی</button>
+<button class="secondary" id="logoutButton">خروج</button>
+</div>
+
+<div id="statusMessage"></div>
+<div class="tables" id="tables">
+<div class="empty">در حال دریافت اطلاعات...</div>
+</div>
+</section>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL="https://rzbyymqccmnhntdlrfwp.supabase.co";
+const SUPABASE_KEY="sb_publishable_8h9FGma8bbzqgCQ7lxxOmw__XSfjMUe";
+
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+const fa=n=>new Intl.NumberFormat("fa-IR").format(n);
+const money=n=>fa(Number(n)||0)+" تومان";
+
+let channel=null;
+
+function safe(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function message(id,text){
+ $(id).textContent=text;
+}
+
+function showDashboard(){
+ $("loginPanel").classList.add("hidden");
+ $("dashboard").classList.remove("hidden");
+}
+
+function showLogin(){
+ $("dashboard").classList.add("hidden");
+ $("loginPanel").classList.remove("hidden");
+}
+
+async function checkCashierRole(){
+ const {data:admin,error:e1}=await db.rpc(
+  "has_cafe_role",{required_role:"admin"}
+ );
+ if(e1)throw e1;
+ if(admin===true)return true;
+
+ const {data:cashier,error:e2}=await db.rpc(
+  "has_cafe_role",{required_role:"cashier"}
+ );
+ if(e2)throw e2;
+ return cashier===true;
+}
+
+async function loadTables(){
+ $("tables").innerHTML=
+ '<div class="empty">در حال دریافت اطلاعات میزها...</div>';
+
+ const {data:sessions,error}=await db
+ .from("table_sessions")
+ .select("id,table_id,created_at,cafe_tables(table_number,name)")
+ .eq("status","open")
+ .order("created_at",{ascending:true});
+
+ if(error){
+  $("tables").innerHTML=
+  '<div class="empty">دریافت اطلاعات میزها ناموفق بود. دسترسی دیتابیس را بررسی کنید.</div>';
+  console.error(error);
+  return;
+ }
+
+ const list=sessions||[];
+
+ if(!list.length){
+  $("tables").innerHTML=
+  '<div class="empty">در حال حاضر هیچ میز بازی وجود ندارد.</div>';
+  return;
+ }
+
+ const ids=list.map(s=>s.id);
+
+ const {data:orders,error:orderError}=await db
+ .from("orders")
+ .select("id,session_id,total_toman,status,created_at,order_items(product_name,quantity,subtotal_toman)")
+ .in("session_id",ids)
+ .order("created_at",{ascending:true});
+
+ if(orderError){
+  $("tables").innerHTML=
+  '<div class="empty">دریافت سفارش‌ها ناموفق بود.</div>';
+  console.error(orderError);
+  return;
+ }
+
+ const allOrders=orders||[];
+
+ $("tables").innerHTML=list.map(s=>{
+  const tableName=s.cafe_tables?.name||("میز "+s.cafe_tables?.table_number);
+  const tableOrders=allOrders.filter(o=>o.session_id===s.id);
+  const sum=tableOrders.reduce((v,o)=>v+Number(o.total_toman),0);
+
+  const items=tableOrders.flatMap(o=>(o.order_items||[]).map(i=>({
+   name:i.product_name,
+   quantity:i.quantity,
+   subtotal:i.subtotal_toman
+  })));
+
+  const itemRows=items.length?items.map(i=>`
+   <div class="line">
+    <span>${safe(i.name)} × ${fa(i.quantity)}</span>
+    <strong>${money(i.subtotal)}</strong>
+   </div>
+  `).join(""):'<p class="hint">هنوز سفارشی برای این میز ثبت نشده است.</p>';
+
+  return `
+   <article class="tableCard">
+    <div class="tableHead">
+     <span class="tableName">${safe(tableName)}</span>
+     <span class="open">صورت‌حساب باز</span>
+    </div>
+
+    <div style="padding:10px 0">
+     ${itemRows}
+    </div>
+
+    <div class="total">
+     <span>مبلغ قابل پرداخت</span>
+     <span>${money(sum)}</span>
+    </div>
+
+    <button
+     class="settle"
+     data-settle="${s.id}"
+     ${sum<=0?"disabled":""}>
+     تأیید پرداخت و تسویه
+    </button>
+   </article>
+  `;
+ }).join("");
+
+ $("tables").querySelectorAll("[data-settle]").forEach(b=>{
+  b.addEventListener("click",()=>settle(b.dataset.settle,b));
+ });
+}
+
+async function settle(id,button){
+ if(!confirm("آیا مبلغ را از مشتری دریافت کرده‌اید و می‌خواهید این میز تسویه شود؟"))return;
+
+ button.disabled=true;
+ button.textContent="در حال ثبت تسویه...";
+
+ const {data,error}=await db.rpc(
+  "settle_table_session",
+  {p_session_id:id}
+ );
+
+ if(error){
+  alert("تسویه ثبت نشد. لطفاً وضعیت پرداخت و دسترسی را بررسی کنید.");
+  console.error(error);
+  button.disabled=false;
+  button.textContent="تأیید پرداخت و تسویه";
+  return;
+ }
+
+ alert("تسویه با موفقیت ثبت شد. مبلغ: "+money(data));
+ message("statusMessage","صورت‌حساب با موفقیت بسته شد.");
+ await loadTables();
+}
+
+function subscribe(){
+ if(channel)db.removeChannel(channel);
+
+ channel=db.channel("cashier-live")
+ .on("postgres_changes",{
+  event:"*",schema:"public",table:"orders"
+ },loadTables)
+ .on("postgres_changes",{
+  event:"*",schema:"public",table:"payments"
+ },loadTables)
+ .on("postgres_changes",{
+  event:"*",schema:"public",table:"table_sessions"
+ },loadTables)
+ .subscribe(status=>{
+  message(
+   "connection",
+   status==="SUBSCRIBED"?"اتصال زنده برقرار است":"وضعیت اتصال: "+status
+  );
+ });
+}
+
+async function startSession(){
+ const {data:{session}}=await db.auth.getSession();
+
+ if(!session){
+  showLogin();
+  return;
+ }
+
+ try{
+  const allowed=await checkCashierRole();
+
+  if(!allowed){
+   await db.auth.signOut();
+   showLogin();
+   message("loginMessage","این حساب دسترسی صندوق ندارد.");
+   return;
+  }
+
+  showDashboard();
+  await loadTables();
+  subscribe();
+
+ }catch(e){
+  showLogin();
+  message("loginMessage","بررسی دسترسی ناموفق بود.");
+  console.error(e);
+ }
+}
+
+$("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+
+ $("loginButton").disabled=true;
+ message("loginMessage","در حال ورود...");
+
+ const {error}=await db.auth.signInWithPassword({
+  email:$("email").value.trim(),
+  password:$("password").value
+ });
+
+ $("loginButton").disabled=false;
+
+ if(error){
+  message("loginMessage","ورود ناموفق بود. اطلاعات حساب را بررسی کنید.");
+  return;
+ }
+
+ await startSession();
+});
+
+$("refreshButton").addEventListener("click",loadTables);
+
+$("logoutButton").addEventListener("click",async()=>{
+ if(channel){
+  await db.removeChannel(channel);
+  channel=null;
+ }
+ await db.auth.signOut();
+ showLogin();
+ message("loginMessage","از حساب خارج شدید.");
+});
+
+startSession();
+</script>
+</body>
+</html>
