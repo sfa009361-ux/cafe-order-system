@@ -263,6 +263,7 @@ async function loadMenu() {
     renderProducts();
   } catch (e) {
     console.error("خطا در دریافت منو:", e);
+    dbgShow("caught: " + (e && e.message || JSON.stringify(e)));
     showState("منو بارگذاری نشد", "اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.", true);
   }
 }
