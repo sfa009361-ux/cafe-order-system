@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -467,8 +468,9 @@ textarea:focus{border-color:var(--gold)}
  </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabas
-  const SUPABASE_URL = "https://rzbyymqccmnhntdlrfwp.supabase.co";
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://rzbyymqccmnhntdlrfwp.supabase.co";
 const SUPABASE_KEY = "sb_publishable_8h9FGma8bbzqCQ7lxxOmw__XSfjMUe";
 
 const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -512,7 +514,8 @@ async function loadMenu(){
 
  categories=c.data||[];
  products=p.data||[];
-  renderCategories();
+
+ renderCategories();
  renderProducts();
 }
 
@@ -547,6 +550,7 @@ function renderProducts(){
    '<div class="empty-state">در این دسته هنوز محصولی ثبت نشده است.</div>';
   return;
  }
+
  box.innerHTML=list.map(p=>`
   <article class="product">
    <div class="product-media">
@@ -586,7 +590,8 @@ function changeQty(id,amount){
  if(!cart[id])return;
 
  cart[id].quantity+=amount;
-  if(cart[id].quantity<=0)delete cart[id];
+
+ if(cart[id].quantity<=0)delete cart[id];
 
  updateCart();
  renderCart();
@@ -622,6 +627,7 @@ function renderCart(){
      ${money(Number(x.product.price_toman)*x.quantity)}
     </div>
    </div>
+
    <div class="qty">
     <button onclick="changeQty('${id}',-1)">−</button>
     ${fa(x.quantity)}
@@ -659,7 +665,8 @@ async function submitOrder(){
   message.textContent="سبد خرید خالی است.";
   return;
  }
-button.disabled=true;
+
+ button.disabled=true;
  button.textContent="در حال ثبت سفارش...";
 
  try{
@@ -707,5 +714,4 @@ document.getElementById("tableInfo").textContent=
 loadMenu();
 </script>
 </body>
-</html>  
-  
+</html>
