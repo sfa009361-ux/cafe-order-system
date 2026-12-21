@@ -6,13 +6,34 @@
 <meta name="theme-color" content="#0b100d">
 <title>بانوی ایرانی</title>
 
-
-<!-- کتابخانه اتصال: اول از فایل خود ریپو، اگر نبود از اینترنت -->
-<script src="supabase.js"></script>
 <script>
- if(!window.supabase){
-  document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>');
+window.supabase={createClient:function(url,key){
+ function q(table){
+  var p=[],o=[];
+  var b={
+   select:function(c){p.push('select='+encodeURIComponent(c));return b},
+   eq:function(c,v){p.push(c+'=eq.'+encodeURIComponent(v));return b},
+   order:function(c,opt){o.push(c+(opt&&opt.ascending===false?'.desc':'.asc'));return b},
+   then:function(res,rej){
+    var qs=p.slice();
+    if(o.length)qs.push('order='+o.join(','));
+    return fetch(url+'/rest/v1/'+table+'?'+qs.join('&'),{headers:{apikey:key}})
+     .then(function(r){return r.json().then(function(j){return r.ok?{data:j,error:null}:{data:null,error:j}})})
+     .catch(function(e){return {data:null,error:e}})
+     .then(res,rej);
+   }
+  };
+  return b;
  }
+ return{
+  from:q,
+  rpc:function(fn,args){
+   return fetch(url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify(args)})
+    .then(function(r){return r.json().catch(function(){return null}).then(function(j){return r.ok?{data:j,error:null}:{data:null,error:j}})})
+    .catch(function(e){return {data:null,error:e}});
+  }
+ };
+}};
 </script>
 
 <style>
