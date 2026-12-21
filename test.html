@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تست</title></head>
+<body style="font-family:Tahoma;padding:20px;font-size:18px">
+<h2>صفحه تست</h2>
+<p>اگر این متن را می‌بینید، صفحه از GitHub لود شده است.</p>
+<p id="r">در حال تست اتصال به Worker...</p>
+<script>
+fetch("https://cafe-prox.sfa009361.workers.dev/rest/v1/categories?select=name&apikey=sb_publishable_8h9FGma8bbzqgCQ7lxxOmw__XSfjMUe")
+.then(function(r){return r.text().then(function(t){document.getElementById("r").textContent="وضعیت: "+r.status+" | "+t.slice(0,200)})})
+.catch(function(e){document.getElementById("r").textContent="خطا: "+e});
+</script></body></html>
