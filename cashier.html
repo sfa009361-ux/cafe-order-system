@@ -4,151 +4,190 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>صندوق | مدیریت کافه</title>
+<title>صندوق | کافه</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
- --green:#19382c;
- --green2:#254b3b;
- --gold:#c69a52;
- --cream:#f5f2e9;
- --white:#fff;
- --text:#26352c;
- --muted:#879087;
- --border:#e9e7df;
- --red:#b65d50;
- --shadow:0 12px 35px rgba(28,48,36,.07);
+ --bg:#0b0b0a;
+ --surface:#151512;
+ --surface2:#1d1b16;
+ --gold:#c5a36b;
+ --gold2:#e1c58f;
+ --text:#f2eee5;
+ --muted:#a19a8b;
+ --line:rgba(197,163,107,.24);
+ --green:#66866d;
+ --red:#b56b5c;
 }
 *{box-sizing:border-box}
 body{
  margin:0;
- background:var(--cream);
+ background:
+ radial-gradient(ellipse at 50% 0%,#282116 0%,transparent 42%),
+ var(--bg);
  color:var(--text);
- font-family:Tahoma,Arial,sans-serif;
+ font-family:Vazirmatn,Tahoma,sans-serif;
+ min-height:100vh;
 }
 button,input{font:inherit}
 button{cursor:pointer;border:0}
 .hidden{display:none!important}
 header{
- background:linear-gradient(125deg,#142c22,#28513d);
- color:white;
- padding:25px 20px 34px;
- position:relative;
- overflow:hidden;
-}
-header:after{
- content:"";
- position:absolute;
- width:240px;height:240px;
- border:1px solid rgba(255,255,255,.09);
- border-radius:50%;
- left:-75px;top:-130px;
- box-shadow:0 0 0 28px rgba(255,255,255,.025),0 0 0 58px rgba(255,255,255,.02);
-}
-.header-inner,.main-inner{
- max-width:1100px;
- margin:auto;
- position:relative;
- z-index:1;
+ padding:25px 18px 22px;
+ text-align:center;
+ border-bottom:1px solid var(--line);
+ background:linear-gradient(180deg,#17140f,#0d0d0b);
 }
 .brand{
- display:flex;
- align-items:center;
- gap:13px;
+ color:var(--gold2);
+ font-family:Georgia,serif;
+ letter-spacing:5px;
+ font-size:12px;
 }
-.brand-icon{
- width:48px;height:48px;
- border:1px solid rgba(255,255,255,.25);
- border-radius:15px;
- display:grid;
- place-items:center;
- color:#e4c28a;
- font-size:23px;
+.brand-line{
+ width:100px;
+ height:1px;
+ background:var(--gold);
+ margin:13px auto;
+ opacity:.7;
 }
-header h1{font-size:21px;margin:0 0 7px}
-header p{font-size:11px;color:#d0d9d1;margin:0}
-.header-bottom{
- display:flex;
- justify-content:space-between;
- align-items:end;
- gap:15px;
- margin-top:30px;
+header h1{
+ margin:0;
+ font-size:25px;
+ font-weight:400;
+ letter-spacing:1px;
 }
-.header-caption{font-size:12px;color:#d6dfd7}
-.header-caption strong{
- display:block;
- color:white;
- font-size:19px;
- margin-top:8px;
+header p{
+ color:var(--muted);
+ font-size:10px;
+ letter-spacing:2px;
+ margin:7px 0 0;
 }
-.live{
- font-size:11px;
- color:#dce9df;
- display:flex;
- align-items:center;
- gap:7px;
+main{
+ max-width:1050px;
+ margin:auto;
+ padding:25px 16px 55px;
 }
-.dot{
- width:8px;height:8px;
- background:#83c89b;
- border-radius:50%;
- box-shadow:0 0 0 4px rgba(131,200,155,.13);
-}
-main{padding:24px 16px 50px}
 .panel{
- background:white;
- border:1px solid var(--border);
- border-radius:18px;
+ background:linear-gradient(145deg,#191814,#11110f);
+ border:1px solid var(--line);
+ border-radius:3px;
  padding:20px;
- box-shadow:var(--shadow);
  margin-bottom:18px;
+ box-shadow:0 12px 35px rgba(0,0,0,.24);
 }
-h2{font-size:16px;margin:0}
-.hint{font-size:11px;color:var(--muted);line-height:2}
+.section-title{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ color:var(--gold2);
+ font-size:15px;
+ font-weight:500;
+}
+.section-title:after{
+ content:"";
+ height:1px;
+ background:var(--line);
+ flex:1;
+}
+.sub{
+ font-size:11px;
+ color:var(--muted);
+ line-height:2;
+ margin:7px 0 0;
+}
 input{
- display:block;width:100%;
- padding:14px;
- border:1px solid var(--border);
- border-radius:11px;
- margin:11px 0;
+ display:block;
+ width:100%;
+ padding:13px 14px;
+ border:1px solid var(--line);
+ background:#0d0d0b;
+ color:white;
+ border-radius:3px;
+ margin:12px 0;
  outline:none;
- background:#fcfcfa;
 }
 input:focus{border-color:var(--gold)}
+input::placeholder{color:#777064}
 button{
- border-radius:11px;
  padding:12px 16px;
+ border-radius:3px;
  transition:.2s;
 }
 .primary{
- background:var(--green);
- color:white;
+ background:linear-gradient(120deg,#a9844d,#dfc28b);
+ color:#17130d;
  width:100%;
+ font-weight:700;
 }
-.primary:hover{background:var(--green2)}
+.primary:hover,.settle:hover{
+ filter:brightness(1.12);
+}
 .secondary{
- background:#f1f0e9;
- color:var(--text);
+ background:#26231c;
+ color:var(--gold2);
+ border:1px solid var(--line);
 }
-.secondary:hover{background:#e8e5da}
+.secondary:hover{background:#332c20}
 #loginPanel{
- max-width:430px;
+ max-width:420px;
  margin:55px auto;
- padding:28px;
+ padding:30px;
 }
 .login-mark{
- width:58px;height:58px;
- display:grid;place-items:center;
- border-radius:18px;
- background:var(--green);
- color:#e4c28a;
- font-size:25px;
- margin-bottom:20px;
+ text-align:center;
+ color:var(--gold2);
+ font-size:30px;
+ margin-bottom:17px;
 }
-#loginPanel h2{font-size:20px}
+#loginPanel h2{
+ text-align:center;
+ font-weight:400;
+ font-size:20px;
+}
 #loginMessage,#statusMessage{
+ color:var(--gold2);
  font-size:12px;
  line-height:2;
+ margin:10px 0;
+}
+.stats{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:12px;
+ margin-bottom:18px;
+}
+.stat{
+ background:linear-gradient(145deg,#201d17,#13120f);
+ border:1px solid var(--line);
+ padding:17px 12px;
+ text-align:center;
+ position:relative;
+}
+.stat:before,.stat:after{
+ content:"✦";
+ color:var(--gold);
+ font-size:9px;
+ position:absolute;
+ top:7px;
+}
+.stat:before{right:9px}
+.stat:after{left:9px}
+.stat-label{
+ color:var(--muted);
+ font-size:10px;
+}
+.stat-value{
+ color:var(--gold2);
+ font-size:19px;
+ font-weight:600;
  margin-top:10px;
+}
+.stat-value small{
+ font-size:10px;
+ font-weight:400;
 }
 .toolbar{
  display:flex;
@@ -157,144 +196,166 @@ button{
  gap:12px;
  flex-wrap:wrap;
 }
-.toolbar-actions{display:flex;gap:8px}
-.toolbar-title p{margin:7px 0 0}
-.stats{
- display:grid;
- grid-template-columns:repeat(3,minmax(0,1fr));
- gap:12px;
- margin-bottom:18px;
+.toolbar-actions{
+ display:flex;
+ gap:8px;
 }
-.stat{
- background:white;
- border:1px solid var(--border);
- border-radius:16px;
- padding:17px;
- box-shadow:var(--shadow);
-}
-.stat-label{font-size:11px;color:var(--muted)}
-.stat-value{
- font-size:20px;
- font-weight:bold;
- margin-top:12px;
- color:var(--green);
-}
-.stat-value small{font-size:11px;font-weight:normal}
 .section-heading{
  display:flex;
- justify-content:space-between;
  align-items:center;
- margin:25px 2px 14px;
+ gap:12px;
+ margin:30px 2px 15px;
 }
-.section-heading span{font-size:11px;color:var(--muted)}
+.section-heading h2{
+ font-size:15px;
+ color:var(--gold2);
+ font-weight:400;
+ white-space:nowrap;
+}
+.section-heading:after{
+ content:"";
+ height:1px;
+ background:var(--line);
+ flex:1;
+}
+.section-heading span{
+ font-size:9px;
+ color:var(--muted);
+ letter-spacing:1px;
+}
 .tables{
  display:grid;
  grid-template-columns:repeat(2,minmax(0,1fr));
  gap:15px;
 }
 .tableCard{
- background:white;
- border:1px solid var(--border);
- border-radius:18px;
- padding:19px;
- box-shadow:var(--shadow);
+ background:
+ linear-gradient(145deg,rgba(197,163,107,.045),transparent 45%),
+ #141310;
+ border:1px solid var(--line);
+ padding:18px;
+ position:relative;
  min-width:0;
+}
+.tableCard:before{
+ content:"";
+ position:absolute;
+ inset:5px;
+ border:1px solid rgba(197,163,107,.09);
+ pointer-events:none;
 }
 .tableHead{
  display:flex;
- align-items:center;
  justify-content:space-between;
- gap:8px;
- padding-bottom:15px;
- border-bottom:1px solid #f0eee8;
+ align-items:center;
+ gap:10px;
+ padding-bottom:14px;
+ border-bottom:1px solid var(--line);
+ position:relative;
 }
 .tableName{
- font-size:16px;
- font-weight:bold;
- color:var(--green);
+ color:var(--gold2);
+ font-size:17px;
+ font-weight:500;
 }
 .open{
- background:#edf5ee;
- color:#397348;
- padding:7px 10px;
- border-radius:20px;
- font-size:10px;
+ color:#a4c4a4;
+ background:rgba(102,134,109,.13);
+ border:1px solid rgba(102,134,109,.3);
+ font-size:9px;
+ padding:6px 9px;
  white-space:nowrap;
 }
-.items{padding:10px 0}
+.items{
+ padding:9px 0;
+ position:relative;
+}
 .line{
  display:flex;
  justify-content:space-between;
  align-items:center;
- gap:12px;
+ gap:10px;
  padding:10px 0;
- border-bottom:1px dashed #eeece5;
+ border-bottom:1px dotted rgba(197,163,107,.17);
  font-size:12px;
 }
 .line:last-child{border-bottom:0}
-.line strong{white-space:nowrap;font-size:11px}
-.line-name{min-width:0;line-height:1.8}
+.line-name{
+ min-width:0;
+ line-height:1.9;
+}
 .line-name small{
- color:var(--muted);
  display:block;
+ color:var(--muted);
  font-size:10px;
+}
+.line strong{
+ color:#dfd3bc;
+ font-size:11px;
+ white-space:nowrap;
 }
 .total{
  display:flex;
  justify-content:space-between;
  align-items:center;
- background:#f7f6f0;
- padding:14px;
- border-radius:12px;
+ gap:10px;
+ padding:14px 12px;
+ background:#211d15;
+ border:1px solid rgba(197,163,107,.18);
  margin-top:10px;
+ position:relative;
 }
-.total span:first-child{font-size:11px;color:#737b72}
+.total span{
+ color:var(--muted);
+ font-size:11px;
+}
 .total strong{
- color:var(--green);
+ color:var(--gold2);
  font-size:16px;
+ white-space:nowrap;
 }
 .settle{
  width:100%;
- margin-top:13px;
- background:var(--green);
- color:white;
- padding:14px;
+ margin-top:12px;
+ background:linear-gradient(120deg,#a9844d,#dfc28b);
+ color:#17130d;
  font-size:12px;
- font-weight:bold;
+ font-weight:700;
+ padding:14px;
+ position:relative;
 }
-.settle:hover{background:var(--green2)}
 .settle:disabled{
- opacity:.4;
+ opacity:.3;
  cursor:not-allowed;
 }
 .empty{
- background:white;
- border:1px dashed #d8d2c5;
- padding:32px 18px;
- border-radius:16px;
+ background:#151410;
+ border:1px dashed var(--line);
+ padding:35px 18px;
  text-align:center;
- color:#7e857d;
+ color:var(--muted);
  font-size:12px;
- grid-column:1/-1;
  line-height:2;
+ grid-column:1/-1;
 }
 .empty-icon{
  display:block;
- font-size:26px;
+ color:var(--gold);
+ font-size:25px;
  margin-bottom:8px;
 }
 @media(max-width:650px){
- header{padding:22px 17px 30px}
- header h1{font-size:18px}
- main{padding:17px 12px 35px}
- .stats{gap:8px}
- .stat{padding:13px 10px}
- .stat-value{font-size:16px}
- .stat-label{font-size:10px}
+ header{padding:22px 15px}
+ header h1{font-size:22px}
+ main{padding:18px 12px 40px}
+ .stats{gap:7px}
+ .stat{padding:17px 5px}
+ .stat-label{font-size:9px}
+ .stat-value{font-size:15px}
+ .stat-value small{font-size:9px}
  .tables{grid-template-columns:1fr}
  .tableCard{padding:16px}
- .panel{padding:15px}
- .header-bottom{margin-top:24px}
+ .panel{padding:16px}
  .toolbar{align-items:flex-start}
  .toolbar-actions{width:100%}
  .toolbar-actions button{flex:1}
@@ -303,31 +364,18 @@ button{
 </head>
 <body>
 <header>
- <div class="header-inner">
-  <div class="brand">
-   <div class="brand-icon">♨</div>
-   <div>
-    <h1>مدیریت صندوق</h1>
-    <p>CAFE MANAGEMENT SYSTEM</p>
-   </div>
-  </div>
-  <div class="header-bottom">
-   <div class="header-caption">
-    مدیریت صورت‌حساب‌ها
-    <strong>صندوق کافه</strong>
-   </div>
-   <div class="live">
-    <span class="dot"></span>
-    <span id="connection">در حال اتصال...</span>
-   </div>
-  </div>
- </div>
+ <div class="brand">CAFE · MANAGEMENT</div>
+ <div class="brand-line"></div>
+ <h1>مدیریت صندوق</h1>
+ <p>PREMIUM CASHIER SYSTEM</p>
 </header>
-<main class="main-inner">
+<main>
 <section class="panel" id="loginPanel">
- <div class="login-mark">♨</div>
+ <div class="login-mark">✦</div>
  <h2>ورود به سیستم صندوق</h2>
- <p class="hint">برای مدیریت میزها و ثبت پرداخت‌ها وارد حساب کاربری خود شوید.</p>
+ <p class="sub" style="text-align:center">
+ برای مدیریت میزها و ثبت پرداخت‌ها وارد حساب کاربری شوید.
+ </p>
  <form id="loginForm">
   <input id="email" type="email" placeholder="ایمیل" required>
   <input id="password" type="password" placeholder="رمز عبور" required>
@@ -351,9 +399,10 @@ button{
   </div>
  </div>
  <div class="panel toolbar">
-  <div class="toolbar-title">
-   <h2>میزهای فعال</h2>
-   <p class="hint">صورت‌حساب‌های باز و آماده تسویه</p>
+  <div>
+   <div class="section-title">میزهای فعال</div>
+   <p class="sub">صورت‌حساب‌های باز و آماده تسویه</p>
+   <p class="sub" id="connection">در حال اتصال...</p>
   </div>
   <div class="toolbar-actions">
    <button class="secondary" id="refreshButton">↻ به‌روزرسانی</button>
@@ -451,7 +500,7 @@ async function loadTables(){
  $("grandTotal").innerHTML=fa(grandTotal)+' <small>تومان</small>';
  if(!list.length){
   $("tables").innerHTML=
-   '<div class="empty"><span class="empty-icon">♧</span>در حال حاضر هیچ میز بازی وجود ندارد.</div>';
+   '<div class="empty"><span class="empty-icon">✦</span>در حال حاضر هیچ میز بازی وجود ندارد.</div>';
   return;
  }
  $("tables").innerHTML=list.map(s=>{
@@ -471,16 +520,14 @@ async function loadTables(){
     </div>
     <strong>${money(i.subtotal)}</strong>
    </div>
-  `).join(""):'<p class="hint">هنوز سفارشی برای این میز ثبت نشده است.</p>';
+  `).join(""):'<p class="sub">هنوز سفارشی برای این میز ثبت نشده است.</p>';
   return `
    <article class="tableCard">
     <div class="tableHead">
-     <span class="tableName">${safe(tableName)}</span>
+     <span class="tableName">✦ ${safe(tableName)}</span>
      <span class="open">● میز باز</span>
     </div>
-    <div class="items">
-     ${itemRows}
-    </div>
+    <div class="items">${itemRows}</div>
     <div class="total">
      <span>مبلغ قابل پرداخت</span>
      <strong>${money(sum)}</strong>
