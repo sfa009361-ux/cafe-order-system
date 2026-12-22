@@ -22,16 +22,31 @@ button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:11px 15px
 .done{background:#dcebdd;color:#245b34}
 #loginMessage,#statusMessage{font-size:13px;line-height:1.8;margin-top:10px}
 .orders{display:grid;grid-template-columns:1fr;gap:12px}
-.order{margin:0}
+.order{margin:0;transition:opacity .2s,box-shadow .2s}
+.order.pending{
+ background:#fffaf0;
+ border:2px solid #d59a35;
+ box-shadow:0 5px 18px rgba(145,99,25,.12)
+}
+.order.served{
+ background:#f5f6f5;
+ border:1px solid #e3e6e3;
+ opacity:.72
+}
 .orderTop{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #eee;padding-bottom:11px}
 .table{font-size:17px;font-weight:bold}
 .time{font-size:11px;color:#888;margin-top:6px}
-.state{font-size:11px;border-radius:20px;padding:7px 10px;background:#f4ead7;color:#755326}
+.state{font-size:11px;font-weight:bold;border-radius:20px;padding:7px 10px;white-space:nowrap}
+.pending .state{background:#f3d28d;color:#633b05}
+.served .state{background:#e5e9e5;color:#68736b}
 .items{padding:10px 0}
 .item{display:flex;justify-content:space-between;gap:10px;padding:7px 0;font-size:13px}
 .notes{background:#f7f5ef;padding:10px;border-radius:9px;font-size:12px;margin:7px 0;color:#625b4f}
 .orderBottom{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
 .total{font-size:13px;font-weight:bold}
+.pending .done{background:#b97819;color:white;font-weight:bold;padding:12px 16px}
+.pending .done:hover{background:#965d0d}
+.served .orderBottom{color:#788179}
 .empty{background:white;border:1px dashed #d8d2c5;padding:28px;border-radius:14px;text-align:center;color:#777;font-size:13px}
 .hidden{display:none!important}
 .toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
@@ -126,7 +141,7 @@ async function loadOrders(){
  $("orders").innerHTML=
  '<div class="empty">در حال دریافت سفارش‌ها...</div>';
 
-const {data,error}=await db
+ const {data,error}=await db
  .from("orders")
  .select(`
   id,status,total_toman,notes,created_at,
@@ -153,7 +168,17 @@ const {data,error}=await db
   return;
  }
 
- list.sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+ // سفارش‌های فعال ابتدا، سفارش‌های جدیدتر بالاتر
+ list.sort((a,b)=>{
+  const aServed=a.status==="served";
+  const bServed=b.status==="served";
+
+  if(aServed!==bServed){
+   return aServed?1:-1;
+  }
+
+  return new Date(b.created_at)-new Date(a.created_at);
+ });
 
  $("orders").innerHTML=list.map(o=>{
   const tableName=o.cafe_tables?.name||("میز "+(o.cafe_tables?.table_number??"؟"));
@@ -162,14 +187,14 @@ const {data,error}=await db
   const served=o.status==="served";
 
   return `
-  <article class="order">
+  <article class="order ${served?"served":"pending"}">
    <div class="orderTop">
     <div>
      <div class="table">${safe(tableName)}</div>
      <div class="time">${date}</div>
     </div>
     <span class="state">
-     ${served?"تحویل داده شد":"سفارش جدید"}
+     ${served?"تحویل داده شد":"در انتظار آماده‌سازی"}
     </span>
    </div>
 
@@ -236,7 +261,11 @@ function subscribe(){
   schema:"public",
   table:"order_items"
  },loadOrders)
- .on("postgres_changes", {event:"*",schema:"public",table:"table_sessions"},loadOrders) 
+ .on("postgres_changes",{
+  event:"*",
+  schema:"public",
+  table:"table_sessions"
+ },loadOrders)
  .subscribe(status=>{
   msg(
    "connection",
