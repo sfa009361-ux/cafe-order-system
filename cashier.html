@@ -4,199 +4,488 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>پنل صندوق کافه</title>
+<title>صندوق | مدیریت کافه</title>
 <style>
+:root{
+ --green:#19382c;
+ --green2:#254b3b;
+ --gold:#c69a52;
+ --cream:#f5f2e9;
+ --white:#fff;
+ --text:#26352c;
+ --muted:#879087;
+ --border:#e9e7df;
+ --red:#b65d50;
+ --shadow:0 12px 35px rgba(28,48,36,.07);
+}
 *{box-sizing:border-box}
-body{margin:0;background:#f4f3ee;color:#263329;font-family:Tahoma,Arial,sans-serif}
-header{background:#243b30;color:white;padding:24px 18px}
-header h1{font-size:22px;margin:0 0 8px}
-header p{font-size:12px;color:#ddd;margin:0}
-main{max-width:950px;margin:auto;padding:18px 14px 40px}
-.panel,.tableCard{background:white;border:1px solid #e8e5dc;border-radius:16px;padding:17px;margin:14px 0}
-h2{font-size:17px;margin:0 0 14px}
-input{display:block;width:100%;padding:13px;border:1px solid #ddd;border-radius:10px;margin:10px 0;font:inherit}
-button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:11px 15px}
-.primary{background:#243b30;color:white;width:100%}
-.secondary{background:#eeeae1;color:#29372d}
-.settle{background:#dcebdd;color:#245b34}
-.hint{font-size:12px;color:#777;line-height:1.9}
-#loginMessage,#statusMessage{font-size:13px;line-height:1.8;margin-top:10px}
+body{
+ margin:0;
+ background:var(--cream);
+ color:var(--text);
+ font-family:Tahoma,Arial,sans-serif;
+}
+button,input{font:inherit}
+button{cursor:pointer;border:0}
 .hidden{display:none!important}
-.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.tables{display:grid;grid-template-columns:1fr;gap:12px}
-.tableCard{margin:0}
-.tableHead{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee;padding-bottom:12px}
-.tableName{font-size:17px;font-weight:bold}
-.open{background:#f4ead7;color:#755326;border-radius:20px;padding:6px 10px;font-size:11px}
-.line{display:flex;justify-content:space-between;gap:10px;padding:8px 0;font-size:13px}
-.total{display:flex;justify-content:space-between;font-weight:bold;border-top:1px solid #eee;padding-top:13px;margin-top:8px}
-.empty{background:white;border:1px dashed #d8d2c5;padding:28px;border-radius:14px;text-align:center;color:#777;font-size:13px}
-.settle{width:100%;margin-top:14px;padding:13px}
-@media(min-width:650px){.tables{grid-template-columns:repeat(2,minmax(0,1fr))}}
+header{
+ background:linear-gradient(125deg,#142c22,#28513d);
+ color:white;
+ padding:25px 20px 34px;
+ position:relative;
+ overflow:hidden;
+}
+header:after{
+ content:"";
+ position:absolute;
+ width:240px;height:240px;
+ border:1px solid rgba(255,255,255,.09);
+ border-radius:50%;
+ left:-75px;top:-130px;
+ box-shadow:0 0 0 28px rgba(255,255,255,.025),0 0 0 58px rgba(255,255,255,.02);
+}
+.header-inner,.main-inner{
+ max-width:1100px;
+ margin:auto;
+ position:relative;
+ z-index:1;
+}
+.brand{
+ display:flex;
+ align-items:center;
+ gap:13px;
+}
+.brand-icon{
+ width:48px;height:48px;
+ border:1px solid rgba(255,255,255,.25);
+ border-radius:15px;
+ display:grid;
+ place-items:center;
+ color:#e4c28a;
+ font-size:23px;
+}
+header h1{font-size:21px;margin:0 0 7px}
+header p{font-size:11px;color:#d0d9d1;margin:0}
+.header-bottom{
+ display:flex;
+ justify-content:space-between;
+ align-items:end;
+ gap:15px;
+ margin-top:30px;
+}
+.header-caption{font-size:12px;color:#d6dfd7}
+.header-caption strong{
+ display:block;
+ color:white;
+ font-size:19px;
+ margin-top:8px;
+}
+.live{
+ font-size:11px;
+ color:#dce9df;
+ display:flex;
+ align-items:center;
+ gap:7px;
+}
+.dot{
+ width:8px;height:8px;
+ background:#83c89b;
+ border-radius:50%;
+ box-shadow:0 0 0 4px rgba(131,200,155,.13);
+}
+main{padding:24px 16px 50px}
+.panel{
+ background:white;
+ border:1px solid var(--border);
+ border-radius:18px;
+ padding:20px;
+ box-shadow:var(--shadow);
+ margin-bottom:18px;
+}
+h2{font-size:16px;margin:0}
+.hint{font-size:11px;color:var(--muted);line-height:2}
+input{
+ display:block;width:100%;
+ padding:14px;
+ border:1px solid var(--border);
+ border-radius:11px;
+ margin:11px 0;
+ outline:none;
+ background:#fcfcfa;
+}
+input:focus{border-color:var(--gold)}
+button{
+ border-radius:11px;
+ padding:12px 16px;
+ transition:.2s;
+}
+.primary{
+ background:var(--green);
+ color:white;
+ width:100%;
+}
+.primary:hover{background:var(--green2)}
+.secondary{
+ background:#f1f0e9;
+ color:var(--text);
+}
+.secondary:hover{background:#e8e5da}
+#loginPanel{
+ max-width:430px;
+ margin:55px auto;
+ padding:28px;
+}
+.login-mark{
+ width:58px;height:58px;
+ display:grid;place-items:center;
+ border-radius:18px;
+ background:var(--green);
+ color:#e4c28a;
+ font-size:25px;
+ margin-bottom:20px;
+}
+#loginPanel h2{font-size:20px}
+#loginMessage,#statusMessage{
+ font-size:12px;
+ line-height:2;
+ margin-top:10px;
+}
+.toolbar{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:12px;
+ flex-wrap:wrap;
+}
+.toolbar-actions{display:flex;gap:8px}
+.toolbar-title p{margin:7px 0 0}
+.stats{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:12px;
+ margin-bottom:18px;
+}
+.stat{
+ background:white;
+ border:1px solid var(--border);
+ border-radius:16px;
+ padding:17px;
+ box-shadow:var(--shadow);
+}
+.stat-label{font-size:11px;color:var(--muted)}
+.stat-value{
+ font-size:20px;
+ font-weight:bold;
+ margin-top:12px;
+ color:var(--green);
+}
+.stat-value small{font-size:11px;font-weight:normal}
+.section-heading{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ margin:25px 2px 14px;
+}
+.section-heading span{font-size:11px;color:var(--muted)}
+.tables{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:15px;
+}
+.tableCard{
+ background:white;
+ border:1px solid var(--border);
+ border-radius:18px;
+ padding:19px;
+ box-shadow:var(--shadow);
+ min-width:0;
+}
+.tableHead{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:8px;
+ padding-bottom:15px;
+ border-bottom:1px solid #f0eee8;
+}
+.tableName{
+ font-size:16px;
+ font-weight:bold;
+ color:var(--green);
+}
+.open{
+ background:#edf5ee;
+ color:#397348;
+ padding:7px 10px;
+ border-radius:20px;
+ font-size:10px;
+ white-space:nowrap;
+}
+.items{padding:10px 0}
+.line{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:12px;
+ padding:10px 0;
+ border-bottom:1px dashed #eeece5;
+ font-size:12px;
+}
+.line:last-child{border-bottom:0}
+.line strong{white-space:nowrap;font-size:11px}
+.line-name{min-width:0;line-height:1.8}
+.line-name small{
+ color:var(--muted);
+ display:block;
+ font-size:10px;
+}
+.total{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ background:#f7f6f0;
+ padding:14px;
+ border-radius:12px;
+ margin-top:10px;
+}
+.total span:first-child{font-size:11px;color:#737b72}
+.total strong{
+ color:var(--green);
+ font-size:16px;
+}
+.settle{
+ width:100%;
+ margin-top:13px;
+ background:var(--green);
+ color:white;
+ padding:14px;
+ font-size:12px;
+ font-weight:bold;
+}
+.settle:hover{background:var(--green2)}
+.settle:disabled{
+ opacity:.4;
+ cursor:not-allowed;
+}
+.empty{
+ background:white;
+ border:1px dashed #d8d2c5;
+ padding:32px 18px;
+ border-radius:16px;
+ text-align:center;
+ color:#7e857d;
+ font-size:12px;
+ grid-column:1/-1;
+ line-height:2;
+}
+.empty-icon{
+ display:block;
+ font-size:26px;
+ margin-bottom:8px;
+}
+@media(max-width:650px){
+ header{padding:22px 17px 30px}
+ header h1{font-size:18px}
+ main{padding:17px 12px 35px}
+ .stats{gap:8px}
+ .stat{padding:13px 10px}
+ .stat-value{font-size:16px}
+ .stat-label{font-size:10px}
+ .tables{grid-template-columns:1fr}
+ .tableCard{padding:16px}
+ .panel{padding:15px}
+ .header-bottom{margin-top:24px}
+ .toolbar{align-items:flex-start}
+ .toolbar-actions{width:100%}
+ .toolbar-actions button{flex:1}
+}
 </style>
 </head>
 <body>
-
 <header>
-<h1>صندوق کافه</h1>
-<p>مدیریت صورت‌حساب و تسویه میزها</p>
+ <div class="header-inner">
+  <div class="brand">
+   <div class="brand-icon">♨</div>
+   <div>
+    <h1>مدیریت صندوق</h1>
+    <p>CAFE MANAGEMENT SYSTEM</p>
+   </div>
+  </div>
+  <div class="header-bottom">
+   <div class="header-caption">
+    مدیریت صورت‌حساب‌ها
+    <strong>صندوق کافه</strong>
+   </div>
+   <div class="live">
+    <span class="dot"></span>
+    <span id="connection">در حال اتصال...</span>
+   </div>
+  </div>
+ </div>
 </header>
-
-<main>
-
+<main class="main-inner">
 <section class="panel" id="loginPanel">
-<h2>ورود صندوق‌دار</h2>
-<p class="hint">با حساب کاربری صندوق وارد شوید.</p>
-<form id="loginForm">
-<input id="email" type="email" placeholder="ایمیل" required>
-<input id="password" type="password" placeholder="رمز عبور" required>
-<button class="primary" id="loginButton" type="submit">ورود به صندوق</button>
-</form>
-<div id="loginMessage"></div>
+ <div class="login-mark">♨</div>
+ <h2>ورود به سیستم صندوق</h2>
+ <p class="hint">برای مدیریت میزها و ثبت پرداخت‌ها وارد حساب کاربری خود شوید.</p>
+ <form id="loginForm">
+  <input id="email" type="email" placeholder="ایمیل" required>
+  <input id="password" type="password" placeholder="رمز عبور" required>
+  <button class="primary" id="loginButton" type="submit">ورود به صندوق</button>
+ </form>
+ <div id="loginMessage"></div>
 </section>
-
 <section id="dashboard" class="hidden">
-<div class="panel toolbar">
-<div>
-<h2 style="margin-bottom:5px">میزهای فعال</h2>
-<div class="hint" id="connection">در حال اتصال...</div>
-</div>
-<button class="secondary" id="refreshButton">به‌روزرسانی</button>
-<button class="secondary" id="logoutButton">خروج</button>
-</div>
-
-<div id="statusMessage"></div>
-<div class="tables" id="tables">
-<div class="empty">در حال دریافت اطلاعات...</div>
-</div>
+ <div class="stats">
+  <div class="stat">
+   <div class="stat-label">میزهای فعال</div>
+   <div class="stat-value" id="activeCount">۰</div>
+  </div>
+  <div class="stat">
+   <div class="stat-label">مجموع قابل پرداخت</div>
+   <div class="stat-value" id="grandTotal">۰ <small>تومان</small></div>
+  </div>
+  <div class="stat">
+   <div class="stat-label">میزهای دارای سفارش</div>
+   <div class="stat-value" id="orderedCount">۰</div>
+  </div>
+ </div>
+ <div class="panel toolbar">
+  <div class="toolbar-title">
+   <h2>میزهای فعال</h2>
+   <p class="hint">صورت‌حساب‌های باز و آماده تسویه</p>
+  </div>
+  <div class="toolbar-actions">
+   <button class="secondary" id="refreshButton">↻ به‌روزرسانی</button>
+   <button class="secondary" id="logoutButton">خروج</button>
+  </div>
+ </div>
+ <div id="statusMessage"></div>
+ <div class="section-heading">
+  <h2>صورت‌حساب میزها</h2>
+  <span>LIVE ORDERS</span>
+ </div>
+ <div class="tables" id="tables">
+  <div class="empty">در حال دریافت اطلاعات...</div>
+ </div>
 </section>
-
 </main>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL="https://rzbyymqccmnhntdlrfwp.supabase.co";
 const SUPABASE_KEY="sb_publishable_8h9FGma8bbzqgCQ7lxxOmw__XSfjMUe";
-
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 const fa=n=>new Intl.NumberFormat("fa-IR").format(n);
 const money=n=>fa(Number(n)||0)+" تومان";
-
 let channel=null;
-
 function safe(v){
  return String(v??"").replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
  }[c]));
 }
-
 function message(id,text){
  $(id).textContent=text;
 }
-
 function showDashboard(){
  $("loginPanel").classList.add("hidden");
  $("dashboard").classList.remove("hidden");
 }
-
 function showLogin(){
  $("dashboard").classList.add("hidden");
  $("loginPanel").classList.remove("hidden");
 }
-
 async function checkCashierRole(){
  const {data:admin,error:e1}=await db.rpc(
   "has_cafe_role",{required_role:"admin"}
  );
  if(e1)throw e1;
  if(admin===true)return true;
-
  const {data:cashier,error:e2}=await db.rpc(
   "has_cafe_role",{required_role:"cashier"}
  );
  if(e2)throw e2;
  return cashier===true;
 }
-
 async function loadTables(){
  $("tables").innerHTML=
  '<div class="empty">در حال دریافت اطلاعات میزها...</div>';
-
  const {data:sessions,error}=await db
- .from("table_sessions")
- .select("id,table_id,created_at,cafe_tables(table_number,name)")
- .eq("status","open")
- .order("created_at",{ascending:true});
-
+  .from("table_sessions")
+  .select("id,table_id,created_at,cafe_tables(table_number,name)")
+  .eq("status","open")
+  .order("created_at",{ascending:true});
  if(error){
   $("tables").innerHTML=
-  '<div class="empty">دریافت اطلاعات میزها ناموفق بود. دسترسی دیتابیس را بررسی کنید.</div>';
+   '<div class="empty">دریافت اطلاعات میزها ناموفق بود.</div>';
   console.error(error);
   return;
  }
-
  const list=sessions||[];
-
+ const ids=list.map(s=>s.id);
+ let allOrders=[];
+ if(ids.length){
+  const {data:orders,error:orderError}=await db
+   .from("orders")
+   .select("id,session_id,total_toman,status,created_at,order_items(product_name,quantity,subtotal_toman)")
+   .in("session_id",ids)
+   .order("created_at",{ascending:true});
+  if(orderError){
+   $("tables").innerHTML=
+    '<div class="empty">دریافت سفارش‌ها ناموفق بود.</div>';
+   console.error(orderError);
+   return;
+  }
+  allOrders=orders||[];
+ }
+ const grandTotal=list.reduce((sum,s)=>{
+  return sum+allOrders
+   .filter(o=>o.session_id===s.id)
+   .reduce((v,o)=>v+Number(o.total_toman||0),0);
+ },0);
+ const ordered=list.filter(s=>
+  allOrders.some(o=>o.session_id===s.id)
+ );
+ $("activeCount").textContent=fa(list.length);
+ $("orderedCount").textContent=fa(ordered.length);
+ $("grandTotal").innerHTML=fa(grandTotal)+' <small>تومان</small>';
  if(!list.length){
   $("tables").innerHTML=
-  '<div class="empty">در حال حاضر هیچ میز بازی وجود ندارد.</div>';
+   '<div class="empty"><span class="empty-icon">♧</span>در حال حاضر هیچ میز بازی وجود ندارد.</div>';
   return;
  }
-
- const ids=list.map(s=>s.id);
-
- const {data:orders,error:orderError}=await db
- .from("orders")
- .select("id,session_id,total_toman,status,created_at,order_items(product_name,quantity,subtotal_toman)")
- .in("session_id",ids)
- .order("created_at",{ascending:true});
-
- if(orderError){
-  $("tables").innerHTML=
-  '<div class="empty">دریافت سفارش‌ها ناموفق بود.</div>';
-  console.error(orderError);
-  return;
- }
-
- const allOrders=orders||[];
-
  $("tables").innerHTML=list.map(s=>{
-  const tableName=s.cafe_tables?.name||("میز "+s.cafe_tables?.table_number);
+  const tableName=s.cafe_tables?.name||("میز "+(s.cafe_tables?.table_number??"؟"));
   const tableOrders=allOrders.filter(o=>o.session_id===s.id);
-  const sum=tableOrders.reduce((v,o)=>v+Number(o.total_toman),0);
-
+  const sum=tableOrders.reduce((v,o)=>v+Number(o.total_toman||0),0);
   const items=tableOrders.flatMap(o=>(o.order_items||[]).map(i=>({
    name:i.product_name,
    quantity:i.quantity,
    subtotal:i.subtotal_toman
   })));
-
   const itemRows=items.length?items.map(i=>`
    <div class="line">
-    <span>${safe(i.name)} × ${fa(i.quantity)}</span>
+    <div class="line-name">
+     ${safe(i.name)}
+     <small>تعداد: ${fa(i.quantity)}</small>
+    </div>
     <strong>${money(i.subtotal)}</strong>
    </div>
   `).join(""):'<p class="hint">هنوز سفارشی برای این میز ثبت نشده است.</p>';
-
   return `
    <article class="tableCard">
     <div class="tableHead">
      <span class="tableName">${safe(tableName)}</span>
-     <span class="open">صورت‌حساب باز</span>
+     <span class="open">● میز باز</span>
     </div>
-
-    <div style="padding:10px 0">
+    <div class="items">
      ${itemRows}
     </div>
-
     <div class="total">
      <span>مبلغ قابل پرداخت</span>
-     <span>${money(sum)}</span>
+     <strong>${money(sum)}</strong>
     </div>
-
-    <button
-     class="settle"
+    <button class="settle"
      data-settle="${s.id}"
      ${sum<=0?"disabled":""}>
      تأیید پرداخت و تسویه
@@ -204,23 +493,18 @@ async function loadTables(){
    </article>
   `;
  }).join("");
-
  $("tables").querySelectorAll("[data-settle]").forEach(b=>{
   b.addEventListener("click",()=>settle(b.dataset.settle,b));
  });
 }
-
 async function settle(id,button){
  if(!confirm("آیا مبلغ را از مشتری دریافت کرده‌اید و می‌خواهید این میز تسویه شود؟"))return;
-
  button.disabled=true;
  button.textContent="در حال ثبت تسویه...";
-
  const {data,error}=await db.rpc(
   "settle_table_session",
   {p_session_id:id}
  );
-
  if(error){
   alert("تسویه ثبت نشد. لطفاً وضعیت پرداخت و دسترسی را بررسی کنید.");
   console.error(error);
@@ -228,15 +512,12 @@ async function settle(id,button){
   button.textContent="تأیید پرداخت و تسویه";
   return;
  }
-
  alert("تسویه با موفقیت ثبت شد. مبلغ: "+money(data));
  message("statusMessage","صورت‌حساب با موفقیت بسته شد.");
  await loadTables();
 }
-
 function subscribe(){
  if(channel)db.removeChannel(channel);
-
  channel=db.channel("cashier-live")
  .on("postgres_changes",{
   event:"*",schema:"public",table:"orders"
@@ -254,59 +535,45 @@ function subscribe(){
   );
  });
 }
-
 async function startSession(){
  const {data:{session}}=await db.auth.getSession();
-
  if(!session){
   showLogin();
   return;
  }
-
  try{
   const allowed=await checkCashierRole();
-
   if(!allowed){
    await db.auth.signOut();
    showLogin();
    message("loginMessage","این حساب دسترسی صندوق ندارد.");
    return;
   }
-
   showDashboard();
   await loadTables();
   subscribe();
-
  }catch(e){
   showLogin();
   message("loginMessage","بررسی دسترسی ناموفق بود.");
   console.error(e);
  }
 }
-
 $("loginForm").addEventListener("submit",async e=>{
  e.preventDefault();
-
  $("loginButton").disabled=true;
  message("loginMessage","در حال ورود...");
-
  const {error}=await db.auth.signInWithPassword({
   email:$("email").value.trim(),
   password:$("password").value
  });
-
  $("loginButton").disabled=false;
-
  if(error){
   message("loginMessage","ورود ناموفق بود. اطلاعات حساب را بررسی کنید.");
   return;
  }
-
  await startSession();
 });
-
 $("refreshButton").addEventListener("click",loadTables);
-
 $("logoutButton").addEventListener("click",async()=>{
  if(channel){
   await db.removeChannel(channel);
@@ -316,7 +583,6 @@ $("logoutButton").addEventListener("click",async()=>{
  showLogin();
  message("loginMessage","از حساب خارج شدید.");
 });
-
 startSession();
 </script>
 </body>
