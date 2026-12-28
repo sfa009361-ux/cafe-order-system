@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0b100d">
 <title>بانوی ایرانی</title>
-
 <script>
 window.supabase={createClient:function(url,key){
  function q(table){
@@ -35,7 +34,6 @@ window.supabase={createClient:function(url,key){
  };
 }};
 </script>
-
 <style>
 :root{
  --bg:#0b100d;
@@ -64,8 +62,7 @@ body{
 }
 button{font-family:inherit;cursor:pointer}
 button:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-
-/* ---------- Header ---------- */
+/* Header */
 header{
  position:relative;
  padding:calc(22px + env(safe-area-inset-top,0px)) 20px 40px;
@@ -88,31 +85,6 @@ header::after{
 .top,.hero{position:relative;z-index:1;max-width:680px;margin:auto}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .brand{display:flex;align-items:center;gap:12px}
-.logo{
- width:68px;
- height:68px;
- flex:0 0 68px;
- border:1px solid var(--gold);
- border-radius:12px;
- overflow:hidden;
- background:#f7ead7;
- display:grid;
- place-items:center;
- box-shadow:0 4px 18px rgba(0,0,0,.2);
-}
-
-.logo img{
- width:100%;
- height:100%;
- object-fit:contain;
- display:block;
-}
- width:48px;height:48px;border-radius:50%;
- border:1px solid var(--gold);
- display:grid;place-items:center;
- color:var(--gold-l);font-size:24px;font-weight:700;
- background:rgba(11,16,13,.45);
-}
 .brand h1{margin:0;font-size:19px;font-weight:700;color:var(--gold-l)}
 .brand small{display:block;font-size:11px;color:#b6bba9;margin-top:2px}
 .table-tag{
@@ -130,13 +102,20 @@ header::after{
  background:linear-gradient(90deg,transparent,var(--gold));
 }
 .hero .line::after{transform:scaleX(-1)}
-.hero h2{
- font-size:30px;line-height:1.7;margin:14px 0 8px;font-weight:600;
- color:var(--gold-l);
+.hero-logo{
+ display:block;
+ width:min(82%,320px);
+ max-height:190px;
+ height:auto;
+ object-fit:contain;
+ margin:18px auto 12px;
+ border:0;
+ border-radius:0;
+ background:transparent;
+ box-shadow:none;
 }
 .hero p{margin:0;font-size:13px;color:#c3c7b8}
-
-/* ---------- Categories ---------- */
+/* Categories */
 .cat-wrap{
  position:sticky;top:0;z-index:5;
  background:rgba(11,16,13,.82);
@@ -160,8 +139,7 @@ header::after{
  background:linear-gradient(135deg,var(--gold-l),var(--gold));
  color:#1a1710;border-color:transparent;font-weight:600;
 }
-
-/* ---------- Products ---------- */
+/* Products */
 main{max-width:680px;margin:auto;padding:22px 16px 130px}
 .section-title{display:flex;justify-content:space-between;align-items:center;margin:0 2px 16px}
 .section-title h3{margin:0;font-size:18px;color:var(--gold-l);font-weight:600}
@@ -207,7 +185,6 @@ main{max-width:680px;margin:auto;padding:22px 16px 130px}
  background:var(--green);color:var(--gold-l);font-size:17px;line-height:1;
 }
 .stepper span{min-width:22px;text-align:center;font-size:13px;font-weight:600;color:var(--gold-l)}
-
 .empty{
  grid-column:1/-1;text-align:center;padding:44px 12px;
  color:var(--muted);font-size:13px;line-height:2;
@@ -216,8 +193,7 @@ main{max-width:680px;margin:auto;padding:22px 16px 130px}
  background:linear-gradient(100deg,var(--card) 30%,#1b281f 50%,var(--card) 70%);
  background-size:200% 100%;animation:sh 1.4s infinite linear}
 @keyframes sh{to{background-position:-200% 0}}
-
-/* ---------- Floating cart ---------- */
+/* Floating cart */
 .floating-cart{
  position:fixed;left:16px;right:16px;max-width:648px;margin:auto;
  bottom:calc(16px + env(safe-area-inset-bottom,0px));
@@ -230,8 +206,7 @@ main{max-width:680px;margin:auto;padding:22px 16px 130px}
 .floating-cart.show{transform:none}
 .floating-cart strong{font-size:14px;font-weight:700}
 .floating-cart span{font-size:13px;font-weight:600}
-
-/* ---------- Cart sheet ---------- */
+/* Cart sheet */
 .modal-bg{
  position:fixed;inset:0;background:rgba(0,0,0,.65);
  display:none;align-items:flex-end;justify-content:center;z-index:20;
@@ -282,27 +257,20 @@ main{max-width:680px;margin:auto;padding:22px 16px 130px}
  background:linear-gradient(135deg,var(--gold-l),var(--gold));
 }
 .submit:disabled{opacity:.6}
-
 footer{text-align:center;color:var(--muted);font-size:11px;padding:6px 15px 28px}
-
 @media(min-width:560px){
  .products{grid-template-columns:repeat(3,minmax(0,1fr))}
- .hero h2{font-size:34px}
+ .hero-logo{width:min(82%,350px);max-height:210px}
 }
 @media(prefers-reduced-motion:reduce){
  *{animation:none!important;transition:none!important}
 }
 </style>
 </head>
-
 <body>
-
 <header>
  <div class="top">
   <div class="brand">
-   <div class="logo">
-  <img src="./banoo-logo.webp.png" alt="لوگوی بانوی ایرانی">
-</div>
    <div>
     <h1>بانوی ایرانی</h1>
     <small>کافه و رستوران</small>
@@ -310,115 +278,83 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:6px 15px 28px
   </div>
   <div class="table-tag" id="tableLabel">منوی کافه</div>
  </div>
-
  <div class="hero">
   <div class="line">به بانوی ایرانی خوش آمدید</div>
-  <h2>طعم لحظه‌های<br>ماندگار</h2>
+  <img class="hero-logo" src="./banoo-logo.webp.png" alt="لوگوی بانوی ایرانی">
   <p>با آرامش انتخاب کنید، سفارش دهید و لذت ببرید.</p>
  </div>
 </header>
-
 <div class="cat-wrap">
  <div class="categories" id="categories">
   <button class="cat-btn active" onclick="selectCategory('all')">همه</button>
  </div>
 </div>
-
 <main>
  <div class="section-title">
   <h3>منوی ما</h3>
   <span>انتخابی برای سلیقه شما</span>
  </div>
-
  <div class="products" id="products">
   <div class="skeleton"></div><div class="skeleton"></div>
   <div class="skeleton"></div><div class="skeleton"></div>
  </div>
 </main>
-
 <footer>بانوی ایرانی · تجربه‌ای به‌یادماندنی</footer>
-
 <button class="floating-cart" id="floatingCart" onclick="openCart()">
  <strong>مشاهده سبد خرید</strong>
  <span id="cartSummary">۰ محصول | ۰ تومان</span>
 </button>
-
 <div class="modal-bg" id="cartModal" onclick="outsideClose(event)">
  <div class="modal" role="dialog" aria-label="سبد خرید">
   <div class="modal-head">
    <h3>سبد خرید شما</h3>
    <button class="close" onclick="closeCart()" aria-label="بستن">×</button>
   </div>
-
   <div id="cartItems"></div>
-
   <div class="total">
    <span>مبلغ قابل پرداخت</span>
    <span id="cartTotal">۰ تومان</span>
   </div>
-
   <textarea class="notes" id="orderNotes" placeholder="توضیحات سفارش (اختیاری)"></textarea>
-
   <div class="message" id="orderMessage"></div>
   <button class="submit" id="submitBtn" onclick="submitOrder()">ثبت سفارش</button>
  </div>
 </div>
-
 <script>
-/* ==========================================================
-   تنظیمات اتصال
-   بعد از ساختن Worker در Cloudflare، آدرس آن را بین دو
-   کوتیشن زیر بنویسید. مثال:
-   const WORKER_URL = "https://cafe-proxy.example.workers.dev";
-   تا وقتی خالی است، صفحه مستقیم به Supabase وصل می‌شود.
-   ========================================================== */
 const WORKER_URL = "https://cafe-prox.sfa009361.workers.dev";
-
 const SUPABASE_DIRECT_URL = "https://rzbyymqccmnhntdlrfwp.supabase.co";
 const SUPABASE_URL = WORKER_URL || SUPABASE_DIRECT_URL;
 const SUPABASE_KEY = "sb_publishable_8h9FGma8bbzqgCQ7lxxOmw__XSfjMUe";
-
 const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-
 const params = new URLSearchParams(location.search);
 const qrToken = params.get("table");
-
 let categories = [];
 let products = [];
 let cart = [];
 let selectedCategory = "all";
-
 const money = n => Number(n||0).toLocaleString("fa-IR");
-
 function escapeHTML(value){
  return String(value??"").replace(/[&<>"']/g,char=>({
   "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
  }[char]));
 }
-
-/* ---------- Menu ---------- */
+/* Menu */
 async function loadMenu(){
  const productArea=document.getElementById("products");
-
  try{
   if(!window.supabase){
    throw new Error("کتابخانه اتصال به پایگاه داده بارگذاری نشده است.");
   }
-
   const [catRes,prodRes]=await Promise.all([
    db.from("categories").select("*").eq("is_active",true).order("sort_order"),
    db.from("products").select("*").eq("is_active",true).order("created_at",{ascending:false})
   ]);
-
   if(catRes.error)throw catRes.error;
   if(prodRes.error)throw prodRes.error;
-
   categories=catRes.data||[];
   products=prodRes.data||[];
-
   renderCategories();
   renderProducts();
-
  }catch(error){
   console.error("Menu loading error:",error);
   productArea.innerHTML=`
@@ -428,15 +364,12 @@ async function loadMenu(){
    </div>`;
  }
 }
-
 function renderCategories(){
  const el=document.getElementById("categories");
-
  el.innerHTML=`
   <button class="cat-btn ${selectedCategory==="all"?"active":""}"
   onclick="selectCategory('all')">همه</button>
  `;
-
  categories.forEach(cat=>{
   const button=document.createElement("button");
   button.className="cat-btn "+(String(selectedCategory)===String(cat.id)?"active":"");
@@ -445,13 +378,11 @@ function renderCategories(){
   el.appendChild(button);
  });
 }
-
 function selectCategory(id){
  selectedCategory=id;
  renderCategories();
  renderProducts();
 }
-
 function cardControl(id){
  const item=cart.find(x=>String(x.id)===String(id));
  if(!item){
@@ -464,30 +395,23 @@ function cardControl(id){
    <button data-act="minus" aria-label="کم کردن">−</button>
   </div>`;
 }
-
 function renderProducts(){
  const el=document.getElementById("products");
-
  const list=selectedCategory==="all"
   ?products
   :products.filter(p=>String(p.category_id)===String(selectedCategory));
-
  if(!list.length){
   el.innerHTML='<div class="empty">در این دسته‌بندی محصولی وجود ندارد.</div>';
   return;
  }
-
  el.innerHTML="";
-
  list.forEach(p=>{
   const card=document.createElement("article");
   card.className="product";
   card.dataset.id=p.id;
-
   const image=p.image_url
    ?`<div class="img-box"><img class="product-img" src="${escapeHTML(p.image_url)}" alt="${escapeHTML(p.name)}" loading="lazy"></div>`
    :`<div class="img-box noimg">✦</div>`;
-
   card.innerHTML=`
    ${image}
    <div class="product-info">
@@ -499,12 +423,9 @@ function renderProducts(){
     </div>
    </div>
   `;
-
   el.appendChild(card);
  });
 }
-
-/* یک شنونده برای همه دکمه‌های کارت‌ها */
 document.getElementById("products").addEventListener("click",e=>{
  const btn=e.target.closest("button[data-act]");
  if(!btn)return;
@@ -515,70 +436,50 @@ document.getElementById("products").addEventListener("click",e=>{
  else if(btn.dataset.act==="plus")changeQuantity(id,1);
  else addToCart(id);
 });
-
 function syncCards(){
  document.querySelectorAll("#products .product").forEach(card=>{
   const ctrl=card.querySelector(".ctrl");
   if(ctrl)ctrl.innerHTML=cardControl(card.dataset.id);
  });
 }
-
-/* ---------- Cart ---------- */
+/* Cart */
 function addToCart(id){
  const product=products.find(p=>String(p.id)===String(id));
  if(!product)return;
-
  const existing=cart.find(x=>String(x.id)===String(id));
-
  if(existing)existing.quantity++;
  else cart.push({...product,quantity:1});
-
  renderCart();
 }
-
 function changeQuantity(id,amount){
  const item=cart.find(x=>String(x.id)===String(id));
  if(!item)return;
-
  item.quantity+=amount;
-
  if(item.quantity<=0){
   cart=cart.filter(x=>String(x.id)!==String(id));
  }
-
  renderCart();
 }
-
 function renderCart(){
  const count=cart.reduce((sum,item)=>sum+item.quantity,0);
  const total=cart.reduce((sum,item)=>sum+item.quantity*Number(item.price_toman),0);
-
  document.getElementById("cartSummary").textContent=
   `${money(count)} محصول | ${money(total)} تومان`;
-
  document.getElementById("cartTotal").textContent=`${money(total)} تومان`;
-
  document.getElementById("floatingCart").classList.toggle("show",count>0);
-
  syncCards();
-
  const el=document.getElementById("cartItems");
-
  if(!cart.length){
   el.innerHTML='<div class="empty">سبد خرید شما خالی است.</div>';
   return;
  }
-
  el.innerHTML="";
-
  cart.forEach(item=>{
   const row=document.createElement("div");
   row.className="cart-item";
-
   const thumb=item.image_url
    ?`<img class="thumb" src="${escapeHTML(item.image_url)}" alt="">`
    :`<div class="thumb"></div>`;
-
   row.innerHTML=`
    ${thumb}
    <div class="cart-info">
@@ -591,70 +492,53 @@ function renderCart(){
     <button class="minus" aria-label="کم کردن">−</button>
    </div>
   `;
-
   row.querySelector(".minus").onclick=()=>changeQuantity(item.id,-1);
   row.querySelector(".plus").onclick=()=>changeQuantity(item.id,1);
-
   el.appendChild(row);
  });
 }
-
 function openCart(){
  document.getElementById("cartModal").classList.add("show");
  renderCart();
 }
-
 function closeCart(){
  document.getElementById("cartModal").classList.remove("show");
  if(!cart.length)document.getElementById("floatingCart").classList.remove("show");
 }
-
 function outsideClose(event){
  if(event.target.id==="cartModal")closeCart();
 }
-
-/* ---------- Order ---------- */
+/* Order */
 async function submitOrder(){
  const message=document.getElementById("orderMessage");
  const button=document.getElementById("submitBtn");
-
  message.textContent="";
-
  if(!qrToken){
   message.textContent="لطفاً QR اختصاصی روی میز را اسکن کنید.";
   return;
  }
-
  if(!cart.length){
   message.textContent="سبد خرید شما خالی است.";
   return;
  }
-
  button.disabled=true;
  button.textContent="در حال ثبت سفارش...";
-
  try{
   const items=cart.map(item=>({
    product_id:item.id,
    quantity:item.quantity
   }));
-
   const {data,error}=await db.rpc("submit_cafe_order",{
    p_qr_token:qrToken,
    p_items:items
   });
-
   if(error)throw error;
-
   cart=[];
   renderCart();
-
   document.getElementById("orderNotes").value="";
   message.style.color="var(--ok)";
   message.textContent="سفارش شما با موفقیت ثبت شد.";
-
   button.textContent="سفارش ثبت شد";
-
   setTimeout(()=>{
    closeCart();
    message.textContent="";
@@ -662,7 +546,6 @@ async function submitOrder(){
    button.textContent="ثبت سفارش";
    button.disabled=false;
   },2500);
-
  }catch(error){
   console.error("Order submission error:",error);
   message.style.color="var(--err)";
@@ -671,11 +554,9 @@ async function submitOrder(){
   button.textContent="ثبت سفارش";
  }
 }
-
 if(qrToken){
  document.getElementById("tableLabel").textContent="سفارش از میز";
 }
-
 renderCart();
 loadMenu();
 </script>
