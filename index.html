@@ -89,6 +89,24 @@ header::after{
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .brand{display:flex;align-items:center;gap:12px}
 .logo{
+ width:68px;
+ height:68px;
+ flex:0 0 68px;
+ border:1px solid var(--gold);
+ border-radius:12px;
+ overflow:hidden;
+ background:#f7ead7;
+ display:grid;
+ place-items:center;
+ box-shadow:0 4px 18px rgba(0,0,0,.2);
+}
+
+.logo img{
+ width:100%;
+ height:100%;
+ object-fit:contain;
+ display:block;
+}
  width:48px;height:48px;border-radius:50%;
  border:1px solid var(--gold);
  display:grid;place-items:center;
@@ -282,7 +300,9 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:6px 15px 28px
 <header>
  <div class="top">
   <div class="brand">
-   <div class="logo">ب</div>
+   <div class="logo">
+  <img src="./banoo-logo.webp" alt="لوگوی بانوی ایرانی">
+</div>
    <div>
     <h1>بانوی ایرانی</h1>
     <small>کافه و رستوران</small>
