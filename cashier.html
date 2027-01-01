@@ -47,7 +47,7 @@ button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:12px 15px
 .modal-backdrop{position:fixed;inset:0;background:#14251dcc;display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
 .modal{width:min(100%,430px);background:#fff;border-radius:18px;padding:20px;box-shadow:0 20px 70px #0003}
 .modal h2{margin:0 0 8px}.modal input{width:100%;margin:7px 0 12px}
-.modal-actions{display:flex;gap:9px;margin-top:12px}.modal-actions button{flex:1}
+.modal-actions{display:flex;gap:9px;margin-top:12px}.modal-actions button{flex:1}.modal-actions .primary{width:auto}
 .modal-note{font-size:11px;color:var(--muted);line-height:1.8}
 @media(min-width:680px){.sessions{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.table-name{font-size:25px}.session{padding:14px}.amount{font-size:17px}.settle{padding:12px 10px}}
@@ -77,6 +77,23 @@ button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:12px 15px
 <div class="sessions" id="sessions"><div class="empty">در حال دریافت صورت‌حساب‌ها...</div></div>
 </section>
 </main>
+<div id="customerModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="customerModalTitle">
+ <div class="modal">
+  <h2 id="customerModalTitle">ثبت اطلاعات مشتری</h2>
+  <p class="modal-note">برای ثبت سابقه خرید، شماره موبایل مشتری دریافت می‌شود. اطلاعات فقط برای مدیریت سفارش‌های کافه استفاده می‌شود.</p>
+  <form id="customerForm">
+   <label for="customerName">نام مشتری (اختیاری)</label>
+   <input id="customerName" type="text" autocomplete="name" placeholder="نام و نام خانوادگی">
+   <label for="customerPhone">شماره موبایل</label>
+   <input id="customerPhone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="مثلاً 09123456789" required>
+   <div id="customerError" class="error" role="alert"></div>
+   <div class="modal-actions">
+    <button type="button" class="secondary" id="cancelCustomer">انصراف</button>
+    <button type="submit" class="primary" id="confirmCustomer">ثبت اطلاعات و تسویه</button>
+   </div>
+  </form>
+ </div>
+</div>
 <script>
 const SUPABASE_URL="https://rzbyymqccmnhntdlrfwp.supabase.co";
 const SUPABASE_KEY="sb_publishable_8h9FGma8bbzqgCQ7lxxOmw__XSfjMUe";
@@ -86,6 +103,7 @@ const fa=n=>new Intl.NumberFormat("fa-IR").format(Number(n)||0);
 const money=n=>fa(n)+" تومان";
 let channel=null,loading=false,pendingSessionId=null,pendingButton=null;
 function message(id,text){$(id).textContent=text}
+function asciiDigits(value){return String(value).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d))}
 function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function showLogin(){ $("dashboard").classList.add("hidden"); $("loginPanel").classList.remove("hidden") }
 function showDashboard(){ $("loginPanel").classList.add("hidden"); $("dashboard").classList.remove("hidden") }
@@ -134,7 +152,7 @@ $("customerModal").addEventListener("click",e=>{if(e.target.id==="customerModal"
 $("customerForm").addEventListener("submit",async e=>{
  e.preventDefault();
  if(!pendingSessionId||!pendingButton)return;
- const phone=$("customerPhone").value.replace(/[^0-9]/g,"");
+ const phone=asciiDigits($("customerPhone").value).replace(/[^0-9]/g,"");
  if(phone.length<10||phone.length>15){$("customerError").textContent="شماره موبایل معتبر وارد کنید.";return}
  const id=pendingSessionId,button=pendingButton;
  $("confirmCustomer").disabled=true;$("confirmCustomer").textContent="در حال ثبت...";
