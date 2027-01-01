@@ -89,7 +89,7 @@ function jalaliInputToDate(value,end=false){
 }
 let calendarTarget=null,calendarYear=jalaliParts(new Date()).y,calendarMonth=jalaliParts(new Date()).m;
 const monthNames=["فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"];
-function monthLength(y,m){return m<=6?31:m<=11?30:29}
+function monthLength(y,m){if(m<=6)return 31;if(m<=11)return 30;try{jalaliInputToDate(y+"/12/30");return 30}catch(e){return 29}}
 function openCalendar(target){calendarTarget=target;const v=$(target).value;const m=v&&asciiDigits(v).match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/);if(m){calendarYear=+m[1];calendarMonth=+m[2]}else{const p=jalaliParts(new Date());calendarYear=p.y;calendarMonth=p.m}
 $("calYear").innerHTML="";for(let y=1395;y<=1450;y++)$("calYear").add(new Option(fa(y),y));
 $("calMonth").innerHTML=monthNames.map((n,i)=>'<option value="'+(i+1)+'">'+n+'</option>').join("");
