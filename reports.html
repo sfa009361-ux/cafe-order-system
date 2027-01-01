@@ -31,8 +31,8 @@ button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:11px 14px
 .pill{font-size:11px;padding:6px 9px;border-radius:20px;background:#edf2ed;color:var(--green2)}.pill.paid{background:#e4f1e5;color:#286338}.pill.open{background:#fff1d7;color:#80520d}
 .item-line{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--line);font-size:12px;gap:10px}
 #message{font-size:13px;line-height:1.9;margin:10px 0;color:var(--red)}
-.empty{text-align:center;padding:28px;color:var(--muted);background:white;border:1px dashed #ccd8cd;border-radius:14px;font-size:13px;line-height:2}
-@media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr}.stat strong{font-size:17px}}
+.print-only{display:none}.print-summary{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:10px}.empty{text-align:center;padding:28px;color:var(--muted);background:white;border:1px dashed #ccd8cd;border-radius:14px;font-size:13px;line-height:2}
+@media print{body{background:#fff;color:#000}header{background:#fff!important;color:#000;border-bottom:2px solid #999;padding:8px 0}header h1,header p{color:#000}main{max-width:none;padding:0}.panel,.stat,.order{box-shadow:none;border:1px solid #ccc;break-inside:avoid}.toolbar button,#loginPanel,#message,.filters,.panel:has(#archive){display:none!important}.print-only{display:block}.stats{grid-template-columns:repeat(4,1fr)}.grid{grid-template-columns:1fr 1fr}table{min-width:0;font-size:10px}th,td{padding:6px 4px}body{font-size:11px}}\n@media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr}.stat strong{font-size:17px}}
 @media(max-width:420px){h1{font-size:18px}.stat{padding:12px}.filters input{flex:1;min-width:120px}.toolbar{align-items:flex-start}}
 </style>
 </head>
@@ -44,8 +44,8 @@ button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:11px 14px
 <form id="loginForm"><input id="email" type="email" placeholder="ایمیل مدیر" autocomplete="username" required><input id="password" type="password" placeholder="رمز عبور" autocomplete="current-password" required><button class="primary" id="loginButton">ورود به پنل مدیریت</button></form><div id="loginMessage" class="hint"></div>
 </section>
 <section id="dashboard" class="hidden">
-<div class="panel toolbar"><div><h2 style="margin:0 0 5px">نمای کلی کسب‌وکار</h2><div class="hint" id="connection">آماده دریافت گزارش</div></div><div><button class="secondary" id="refresh">به‌روزرسانی</button> <button class="secondary" id="export">خروجی سفارش‌ها CSV</button> <button class="secondary" id="logout">خروج</button></div></div>
-<div class="panel toolbar"><div><strong>بازه گزارش</strong><div class="hint">فروش، سفارش‌ها و محصولات بر اساس تاریخ سفارش فیلتر می‌شوند.</div></div><div class="filters"><input type="date" id="fromDate"><input type="date" id="toDate"><button class="primary" id="apply">اعمال فیلتر</button><button class="secondary" id="allDates">همه زمان‌ها</button></div></div>
+<div class="panel toolbar"><div><h2 style="margin:0 0 5px">نمای کلی کسب‌وکار</h2><div class="hint" id="connection">آماده دریافت گزارش</div></div><div><button class="secondary" id="refresh">به‌روزرسانی</button> <button class="secondary" id="export">دریافت فایل CSV</button> <button class="primary" id="closePeriod">چاپ گزارش و شروع دوره جدید</button> <button class="secondary" id="logout">خروج</button></div></div>
+<div class="panel toolbar"><div><strong>بازه گزارش</strong><div class="hint">فروش، سفارش‌ها و محصولات بر اساس تاریخ سفارش فیلتر می‌شوند.</div></div><div class="filters"><input type="text" inputmode="numeric" id="fromDate" placeholder="از تاریخ شمسی: ۱۴۰۵/۰۱/۰۱"><input type="text" inputmode="numeric" id="toDate" placeholder="تا تاریخ شمسی: ۱۴۰۵/۰۱/۳۱"><button class="primary" id="apply">اعمال فیلتر</button><button class="secondary" id="allDates">همه زمان‌ها</button></div></div>
 <div id="message"></div>
 <div class="stats">
 <div class="stat"><small>فروش تسویه‌شده</small><strong id="sales">—</strong></div>
@@ -67,6 +67,19 @@ const SUPABASE_URL="https://rzbyymqccmnhntdlrfwp.supabase.co";
 const KEY="sb_publishable_8h9FGma8bbzqgCQ7lxxOmw__XSfjMUe";
 const db=supabase.createClient(SUPABASE_URL,KEY),$=id=>document.getElementById(id);
 const fa=n=>new Intl.NumberFormat("fa-IR").format(Number(n)||0);
+const jalaliFmt=new Intl.DateTimeFormat("fa-IR-u-ca-persian",{year:"numeric",month:"2-digit",day:"2-digit"});
+function jalaliParts(date){const p=jalaliFmt.formatToParts(date);return {y:Number(p.find(x=>x.type==="year").value.replace(/\D/g,"")),m:Number(p.find(x=>x.type==="month").value.replace(/\D/g,"")),d:Number(p.find(x=>x.type==="day").value.replace(/\D/g,""))}}
+function jalaliLabel(date){return jalaliFmt.format(date)}
+function asciiDigits(s){return String(s).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d))}
+function jalaliInputToDate(value,end=false){
+ if(!value)return null;const m=asciiDigits(value.trim()).match(/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})$/);
+ if(!m)throw new Error("تاریخ را به شکل ۱۴۰۵/۰۱/۰۱ وارد کنید.");
+ const y=+m[1],mo=+m[2],d=+m[3];if(mo<1||mo>12||d<1||d>(mo<=6?31:mo<=11?30:30))throw new Error("تاریخ شمسی معتبر نیست.");
+ const guess=Date.UTC(y+621,2,21),target={y,m:mo,d};
+ for(let t=guess-5*86400000;t<=guess+5*86400000;t+=86400000){const dt=new Date(t),p=jalaliParts(dt);if(p.y===target.y&&p.m===target.m&&p.d===target.d)return new Date(Date.UTC(dt.getUTCFullYear(),dt.getUTCMonth(),dt.getUTCDate(),end?23:0,end?59:0,end?59:0,end?999:0))}
+ throw new Error("تبدیل تاریخ انجام نشد؛ تاریخ را بررسی کنید.");
+}
+function toJalali(date){return jalaliLabel(new Date(date))}
 const money=n=>fa(n)+" تومان";
 let allOrders=[],allSessions=[],filtered=[];
 function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -98,19 +111,19 @@ function render(){
  const sales=settled.reduce((a,o)=>a+Number(o.total_toman||0),0);
  $("sales").textContent=money(sales);$("ordersCount").textContent=fa(filtered.length);
  $("average").textContent=money(settled.length?sales/settled.length:0);$("openTables").textContent=fa(allSessions.length);\n const customerPhones=new Set(settled.map(o=>o.table_sessions?.customer?.phone).filter(Boolean));$("customersCount").textContent=fa(customerPhones.size);
- const daily={};settled.forEach(o=>{const k=new Date(o.created_at).toLocaleDateString("fa-IR");daily[k]=(daily[k]||0)+Number(o.total_toman||0)});
+ const daily={};settled.forEach(o=>{const k=toJalali(o.created_at);daily[k]=(daily[k]||0)+Number(o.total_toman||0)});
  const days=Object.entries(daily).slice(-10),max=Math.max(1,...days.map(x=>x[1]));
  $("dailyBars").innerHTML=days.length?days.map(([d,v])=>'<div class="bar-row"><span>'+safe(d)+'</span><div class="track"><div class="fill" style="width:'+Math.round(v/max*100)+'%"></div></div><b>'+fa(v)+'</b></div>').join(""):'<div class="hint">هنوز فروش تسویه‌شده‌ای در این بازه ثبت نشده است.</div>';
  const products={};settled.forEach(o=>(o.order_items||[]).forEach(i=>{const k=i.product_name||"محصول";products[k]=(products[k]||0)+Number(i.quantity||0)}));
  const top=Object.entries(products).sort((a,b)=>b[1]-a[1]).slice(0,8),pmax=Math.max(1,...top.map(x=>x[1]));
  $("productBars").innerHTML=top.length?top.map(([n,v])=>'<div class="bar-row"><span>'+safe(n)+'</span><div class="track"><div class="fill" style="width:'+Math.round(v/pmax*100)+'%"></div></div><b>'+fa(v)+' عدد</b></div>').join(""):'<div class="hint">اطلاعات فروش محصولی وجود ندارد.</div>';
- $("orderRows").innerHTML=filtered.slice(0,100).map(o=>{const paid=o.table_sessions?.status==="closed";const items=(o.order_items||[]).map(i=>safe(i.product_name)+" × "+fa(i.quantity)).join("، ");return '<tr><td>'+new Date(o.created_at).toLocaleString("fa-IR")+'</td><td>'+safe(o.cafe_tables?.name||("میز "+(o.cafe_tables?.table_number??"؟")))+'</td><td>'+safe(o.table_sessions?.customers?.full_name||"مشتری ثبت نشده")+(o.table_sessions?.customers?.phone?" · "+safe(o.table_sessions.customer.phone):"")+'</td><td>'+items+'</td><td>'+money(o.total_toman)+'</td><td><span class="pill '+(paid?"paid":"open")+'">'+(paid?"تسویه‌شده":"باز / تسویه‌نشده")+'</span></td><td>'+ (o.status==="served"?"تحویل‌شده":"در جریان")+'</td></tr>'}).join("")||'<tr><td colspan="7">سفارشی در این بازه وجود ندارد.</td></tr>';
+ $("orderRows").innerHTML=filtered.slice(0,100).map(o=>{const paid=o.table_sessions?.status==="closed";const items=(o.order_items||[]).map(i=>safe(i.product_name)+" × "+fa(i.quantity)).join("، ");return '<tr><td>'+new Date(o.created_at).toLocaleString("fa-IR-u-ca-persian")+'</td><td>'+safe(o.cafe_tables?.name||("میز "+(o.cafe_tables?.table_number??"؟")))+'</td><td>'+safe(o.table_sessions?.customer?.full_name||"مشتری ثبت نشده")+(o.table_sessions?.customer?.phone?" · "+safe(o.table_sessions.customer.phone):"")+'</td><td>'+items+'</td><td>'+money(o.total_toman)+'</td><td><span class="pill '+(paid?"paid":"open")+'">'+(paid?"تسویه‌شده":"باز / تسویه‌نشده")+'</span></td><td>'+ (o.status==="served"?"تحویل‌شده":"در جریان")+'</td></tr>'}).join("")||'<tr><td colspan="7">سفارشی در این بازه وجود ندارد.</td></tr>';
  $("archiveCount").textContent=fa(filtered.length)+" سفارش";
  $("archive").innerHTML=filtered.map(o=>{const paid=o.table_sessions?.status==="closed";const table=o.cafe_tables?.name||("میز "+(o.cafe_tables?.table_number??"؟"));const items=(o.order_items||[]).map(i=>'<div class="item-line"><span>'+safe(i.product_name)+' × '+fa(i.quantity)+'</span><b>'+money(i.subtotal_toman??(Number(i.unit_price_toman||0)*Number(i.quantity||0)))+'</b></div>').join("");return '<details class="order"><summary><span><b>'+safe(table)+'</b> · '+new Date(o.created_at).toLocaleString("fa-IR")+'</span><span>'+money(o.total_toman)+' <span class="pill '+(paid?"paid":"open")+'">'+(paid?"تسویه‌شده":"باز")+'</span></span></summary><div class="order-body">'+(items||'<p class="hint">جزئیات اقلام موجود نیست.</p>')+(o.notes?'<p class="hint">توضیحات: '+safe(o.notes)+'</p>':'')+'<p class="hint">مشتری: '+safe(o.table_sessions?.customers?.full_name||"ثبت نشده")+(o.table_sessions?.customers?.phone?" · "+safe(o.table_sessions.customers.phone):"")+'</p><p class="hint">شناسه سفارش: '+safe(o.id)+' · وضعیت: '+(o.status==="served"?"تحویل داده‌شده":"در حال انجام")+'</p></div></details>'}).join("")||'<div class="empty">آرشیو این بازه خالی است.</div>';
 }
 function exportCSV(){
  const rows=[["زمان","میز","محصولات","تعداد اقلام","مبلغ تومان","پرداخت","وضعیت سفارش","توضیحات"]];
- filtered.forEach(o=>rows.push([new Date(o.created_at).toISOString(),o.cafe_tables?.name||o.cafe_tables?.table_number||"", (o.order_items||[]).map(i=>i.product_name).join(" | "),(o.order_items||[]).reduce((a,i)=>a+Number(i.quantity||0),0),o.total_toman,o.table_sessions?.status==="closed"?"settled":"open",o.status,o.notes||""]));
+ filtered.forEach(o=>rows.push([new Date(o.created_at).toLocaleString("fa-IR-u-ca-persian"),o.cafe_tables?.name||o.cafe_tables?.table_number||"",o.table_sessions?.customer?.full_name||"",o.table_sessions?.customer?.phone||"",(o.order_items||[]).map(i=>i.product_name).join(" | "),(o.order_items||[]).reduce((a,i)=>a+Number(i.quantity||0),0),o.total_toman,o.table_sessions?.status==="closed"?"تسویه‌شده":"باز",o.status,o.notes||""]));
  const csv="\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
  const a=document.createElement("a"),url=window.URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.href=url;a.download="banoo-orders.csv";a.click();window.URL.revokeObjectURL(url);
 }
@@ -119,7 +132,9 @@ async function start(){
  try{if(!await isAdmin()){await db.auth.signOut();showLogin();$("loginMessage").textContent="این حساب دسترسی مدیر ندارد.";return}showDashboard();await loadData()}catch(e){console.error(e);showLogin();$("loginMessage").textContent="بررسی دسترسی مدیر ناموفق بود."}
 }
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginButton").disabled=true;$("loginMessage").textContent="در حال ورود...";const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});$("loginButton").disabled=false;if(error){$("loginMessage").textContent="ورود ناموفق بود؛ ایمیل و رمز عبور را بررسی کنید.";return}await start()});
-$("refresh").onclick=loadData;$("apply").onclick=applyFilter;$("allDates").onclick=()=>{$("fromDate").value="";$("toDate").value="";applyFilter()};$("export").onclick=exportCSV;
+$("refresh").onclick=loadData;$("apply").onclick=applyFilter;
+$("closePeriod").onclick=()=>{if(!filtered.length){$("message").textContent="در این بازه اطلاعاتی برای گزارش وجود ندارد.";return}window.print();};
+window.addEventListener("afterprint",()=>{const now=new Date(),p=jalaliParts(now),today=[p.y,String(p.m).padStart(2,"0"),String(p.d).padStart(2,"0")].join("/");$("fromDate").value=today;$("toDate").value=today;applyFilter();$("connection").textContent="نمایش به دوره امروز برگشت؛ سوابق قبلی در آرشیو دیتابیس محفوظ است.";});$("allDates").onclick=()=>{$("fromDate").value="";$("toDate").value="";applyFilter()};$("export").onclick=exportCSV;
 $("logout").onclick=async()=>{await db.auth.signOut();showLogin()};
 start();
 </script>
