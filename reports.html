@@ -69,15 +69,16 @@ const KEY="sb_publishable_8h9FGma8bbzqgCQ7lxxOmw__XSfjMUe";
 const db=supabase.createClient(SUPABASE_URL,KEY),$=id=>document.getElementById(id);
 const fa=n=>new Intl.NumberFormat("fa-IR").format(Number(n)||0);
 const jalaliFmt=new Intl.DateTimeFormat("fa-IR-u-ca-persian",{year:"numeric",month:"2-digit",day:"2-digit"});
-function jalaliParts(date){const p=jalaliFmt.formatToParts(date);return {y:Number(p.find(x=>x.type==="year").value.replace(/\D/g,"")),m:Number(p.find(x=>x.type==="month").value.replace(/\D/g,"")),d:Number(p.find(x=>x.type==="day").value.replace(/\D/g,""))}}
+function jalaliParts(date){const p=jalaliFmt.formatToParts(date);const val=t=>Number(asciiDigits(p.find(x=>x.type===t).value));return {y:val("year"),m:val("month"),d:val("day")}}
 function jalaliLabel(date){return jalaliFmt.format(date)}
 function asciiDigits(s){return String(s).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d))}
 function jalaliInputToDate(value,end=false){
  if(!value)return null;const m=asciiDigits(value.trim()).match(/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})$/);
  if(!m)throw new Error("تاریخ را به شکل ۱۴۰۵/۰۱/۰۱ وارد کنید.");
  const y=+m[1],mo=+m[2],d=+m[3];if(mo<1||mo>12||d<1||d>(mo<=6?31:mo<=11?30:30))throw new Error("تاریخ شمسی معتبر نیست.");
- const guess=Date.UTC(y+621,2,21),target={y,m:mo,d};
- for(let t=guess-5*86400000;t<=guess+5*86400000;t+=86400000){const dt=new Date(t),p=jalaliParts(dt);if(p.y===target.y&&p.m===target.m&&p.d===target.d)return new Date(Date.UTC(dt.getUTCFullYear(),dt.getUTCMonth(),dt.getUTCDate(),end?23:0,end?59:0,end?59:0,end?999:0))}
+ const target={y,m:mo,d};
+ const from=Date.UTC(y+621,0,1),to=Date.UTC(y+623,0,1);
+ for(let t=from;t<to;t+=86400000){const dt=new Date(t),p=jalaliParts(dt);if(p.y===target.y&&p.m===target.m&&p.d===target.d)return new Date(Date.UTC(dt.getUTCFullYear(),dt.getUTCMonth(),dt.getUTCDate(),end?23:0,end?59:0,end?59:0,end?999:0))}
  throw new Error("تبدیل تاریخ انجام نشد؛ تاریخ را بررسی کنید.");
 }
 function toJalali(date){return jalaliLabel(new Date(date))}
