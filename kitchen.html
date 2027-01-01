@@ -6,59 +6,59 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>پنل آشپزخانه و باریستا</title>
 <style>
+:root{--ink:#24352b;--green:#244b37;--green2:#173526;--gold:#c8a75e;--paper:#f3f5f1;--card:#fff;--line:#e1e8e1;--muted:#758278;--amber:#e3a23b;--red:#b64b3f}
 *{box-sizing:border-box}
-body{margin:0;background:#f4f3ee;color:#263329;font-family:Tahoma,Arial,sans-serif}
-header{background:#243b30;color:white;padding:24px 18px}
-header h1{font-size:22px;margin:0 0 8px}
-header p{font-size:12px;color:#ddd;margin:0}
-main{max-width:900px;margin:auto;padding:18px 14px 40px}
-.panel,.order{background:white;border:1px solid #e8e5dc;border-radius:16px;padding:17px;margin:14px 0}
-h2{font-size:17px;margin:0 0 14px}
-.hint{font-size:12px;color:#777;line-height:1.9}
-input{display:block;width:100%;padding:13px;border:1px solid #ddd;border-radius:10px;margin:10px 0;font:inherit}
-button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:11px 15px}
-.primary{background:#243b30;color:white;width:100%}
-.secondary{background:#eeeae1;color:#29372d}
-.done{background:#dcebdd;color:#245b34}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Tahoma,Arial,sans-serif}
+header{background:linear-gradient(120deg,var(--green2),var(--green));color:white;padding:22px 18px 24px;border-bottom:4px solid var(--gold);box-shadow:0 5px 22px #172a1d22}
+.head-inner{max-width:1100px;margin:auto;display:flex;align-items:center;gap:15px}
+.brand-mark{width:66px;height:66px;object-fit:contain;flex:0 0 auto}
+header h1{font-size:21px;margin:0 0 7px;color:#f0dfb0}
+header p{font-size:12px;color:#d9e2d9;margin:0}
+main{max-width:1100px;margin:auto;padding:20px 14px 45px}
+.panel,.order{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:17px;margin:14px 0;box-shadow:0 4px 16px #24352b0a}
+h2{font-size:17px;margin:0 0 14px;color:var(--green2)}
+.hint{font-size:12px;color:var(--muted);line-height:1.9}
+input{display:block;width:100%;padding:13px;border:1px solid #dce4dc;border-radius:10px;margin:10px 0;font:inherit;background:#fbfcfa}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:11px 15px;transition:filter .15s,transform .15s}
+button:active{transform:scale(.98)}
+.primary{background:var(--green);color:white;width:100%;font-weight:bold}
+.secondary{background:#edf2ed;color:var(--green2);border:1px solid #dce6dc}
+.done{background:var(--green);color:white;font-weight:bold}
 #loginMessage,#statusMessage{font-size:13px;line-height:1.8;margin-top:10px}
-.orders{display:grid;grid-template-columns:1fr;gap:12px}
-.order{margin:0;transition:opacity .2s,box-shadow .2s}
-.order.pending{
- background:#fffaf0;
- border:2px solid #d59a35;
- box-shadow:0 5px 18px rgba(145,99,25,.12)
-}
-.order.served{
- background:#f5f6f5;
- border:1px solid #e3e6e3;
- opacity:.72
-}
-.orderTop{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #eee;padding-bottom:11px}
-.table{font-size:17px;font-weight:bold}
-.time{font-size:11px;color:#888;margin-top:6px}
+.orders{display:grid;grid-template-columns:1fr;gap:13px}
+.order{margin:0;transition:opacity .2s,box-shadow .2s;position:relative;overflow:hidden}
+.order.pending{background:#fff;border:1px solid #e8c77e;box-shadow:0 5px 18px #9a6a1912}
+.order.pending:before{content:"";position:absolute;right:0;top:0;bottom:0;width:5px;background:var(--amber)}
+.order.served{background:#f8faf8;border:1px solid #e3e9e3;opacity:.72}
+.orderTop{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #edf0ec;padding-bottom:11px}
+.table{font-size:17px;font-weight:bold;color:var(--green2)}
+.time{font-size:11px;color:#89948b;margin-top:6px}
 .state{font-size:11px;font-weight:bold;border-radius:20px;padding:7px 10px;white-space:nowrap}
-.pending .state{background:#f3d28d;color:#633b05}
-.served .state{background:#e5e9e5;color:#68736b}
+.pending .state{background:#fff0d2;color:#80520d}
+.served .state{background:#e8eee8;color:#68776c}
 .items{padding:10px 0}
-.item{display:flex;justify-content:space-between;gap:10px;padding:7px 0;font-size:13px}
-.notes{background:#f7f5ef;padding:10px;border-radius:9px;font-size:12px;margin:7px 0;color:#625b4f}
+.item{display:flex;justify-content:space-between;gap:10px;padding:9px 0;font-size:13px;border-bottom:1px dashed #edf0ec}
+.item:last-child{border:0}
+.notes{background:#f6f4eb;border-right:3px solid var(--gold);padding:11px;border-radius:8px;font-size:12px;margin:8px 0;color:#625b4f}
 .orderBottom{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
-.total{font-size:13px;font-weight:bold}
-.pending .done{background:#b97819;color:white;font-weight:bold;padding:12px 16px}
-.pending .done:hover{background:#965d0d}
+.total{font-size:13px;font-weight:bold;color:var(--green2)}
+.pending .done{background:var(--green);color:white;padding:12px 17px}
+.pending .done:hover{filter:brightness(1.12)}
 .served .orderBottom{color:#788179}
-.empty{background:white;border:1px dashed #d8d2c5;padding:28px;border-radius:14px;text-align:center;color:#777;font-size:13px}
+.empty{background:white;border:1px dashed #ccd8cd;padding:30px;border-radius:14px;text-align:center;color:#78857b;font-size:13px}
 .hidden{display:none!important}
 .toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.toolbar h2{margin-bottom:5px}
 @media(min-width:650px){.orders{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.brand-mark{width:54px;height:54px}header h1{font-size:18px}}
 </style>
 </head>
 <body>
 
-<header>
-<h1>آشپزخانه و باریستا</h1>
-<p>مدیریت سفارش‌های ثبت‌شده کافه</p>
-</header>
+<header><div class="head-inner">
+<img class="brand-mark" src="./banoo-brand.svg" alt="لوگوی بانوی ایرانی">
+<div><h1>آشپزخانه و باریستا</h1><p>ایستگاه آماده‌سازی · مدیریت سفارش‌های ورودی</p></div>
+</div></header>
 
 <main>
 <section class="panel" id="loginPanel">
