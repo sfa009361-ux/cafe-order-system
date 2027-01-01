@@ -46,7 +46,7 @@ button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:11px 14px
 <form id="loginForm"><input id="email" type="email" placeholder="ایمیل مدیر" autocomplete="username" required><input id="password" type="password" placeholder="رمز عبور" autocomplete="current-password" required><button class="primary" id="loginButton">ورود به پنل مدیریت</button></form><div id="loginMessage" class="hint"></div>
 </section>
 <section id="dashboard" class="hidden">
-<div class="panel toolbar"><div><h2 style="margin:0 0 5px">نمای کلی کسب‌وکار</h2><div class="hint" id="connection">آماده دریافت گزارش</div></div><div><button class="secondary" id="refresh">به‌روزرسانی</button> <button class="secondary" id="export">دریافت فایل CSV</button> <button class="primary" id="closePeriod">چاپ گزارش</button> <button class="secondary" id="logout">خروج</button></div></div>
+<div class="panel toolbar"><div><h2 style="margin:0 0 5px">نمای کلی کسب‌وکار</h2><div class="hint" id="connection">آماده دریافت گزارش</div></div><div><button class="secondary" id="refresh">به‌روزرسانی</button> <button class="secondary" id="export">دریافت فایل CSV</button> <button class="primary" id="closePeriod">چاپ گزارش</button> <button class="secondary" id="clearView">پاک‌سازی نمایش</button> <button class="secondary" id="logout">خروج</button></div></div>
 <div class="panel toolbar"><div><strong>بازه گزارش</strong><div class="hint">فروش، سفارش‌ها و محصولات بر اساس تاریخ سفارش فیلتر می‌شوند.</div></div><div class="filters date-filters">
 <div class="date-field"><label for="fromDate">از تاریخ</label><div class="date-entry"><input type="text" id="fromDate" placeholder="انتخاب تاریخ" readonly><button type="button" class="secondary calendar-btn" data-target="fromDate">▦</button></div></div>
 <div class="date-field"><label for="toDate">تا تاریخ</label><div class="date-entry"><input type="text" id="toDate" placeholder="انتخاب تاریخ" readonly><button type="button" class="secondary calendar-btn" data-target="toDate">▦</button></div></div>
@@ -142,6 +142,18 @@ function render(){
  $("archiveCount").textContent=fa(filtered.length)+" سفارش";
  $("archive").innerHTML=filtered.map(o=>{const paid=o.table_sessions?.status==="closed";const table=o.cafe_tables?.name||("میز "+(o.cafe_tables?.table_number??"؟"));const items=(o.order_items||[]).map(i=>'<div class="item-line"><span>'+safe(i.product_name)+' × '+fa(i.quantity)+'</span><b>'+money(i.subtotal_toman??(Number(i.unit_price_toman||0)*Number(i.quantity||0)))+'</b></div>').join("");return '<details class="order"><summary><span><b>'+safe(table)+'</b> · '+new Date(o.created_at).toLocaleString("fa-IR")+'</span><span>'+money(o.total_toman)+' <span class="pill '+(paid?"paid":"open")+'">'+(paid?"تسویه‌شده":"باز")+'</span></span></summary><div class="order-body">'+(items||'<p class="hint">جزئیات اقلام موجود نیست.</p>')+(o.notes?'<p class="hint">توضیحات: '+safe(o.notes)+'</p>':'')+'<p class="hint">مشتری: '+safe(o.table_sessions?.customers?.full_name||"ثبت نشده")+(o.table_sessions?.customers?.phone?" · "+safe(o.table_sessions.customers.phone):"")+'</p><p class="hint">شناسه سفارش: '+safe(o.id)+' · وضعیت: '+(o.status==="served"?"تحویل داده‌شده":"در حال انجام")+'</p></div></details>'}).join("")||'<div class="empty">آرشیو این بازه خالی است.</div>';
 }
+function clearReportView(){
+ if(!confirm("نمایش گزارش‌ها و آمار فعلی خالی شود؟ هیچ سفارشی از پایگاه داده حذف نخواهد شد."))return;
+ $("fromDate").value="";$("toDate").value="";
+ $("sales").textContent="—";$("ordersCount").textContent="—";$("average").textContent="—";$("openTables").textContent="—";$("customersCount").textContent="—";
+ $("dailyBars").innerHTML='<div class="hint">برای نمایش گزارش جدید، به‌روزرسانی را بزنید.</div>';
+ $("productBars").innerHTML='<div class="hint">برای نمایش گزارش جدید، به‌روزرسانی را بزنید.</div>';
+ $("orderRows").innerHTML='<tr><td colspan="7">نمایش پاک‌سازی شد.</td></tr>';
+ $("archive").innerHTML='<div class="empty">نمایش آرشیو پاک‌سازی شد.</div>';
+ $("archiveCount").textContent="۰ سفارش";
+ $("message").textContent="نمایش پنل پاک‌سازی شد؛ اطلاعات اصلی و سوابق فروش محفوظ هستند.";
+ filtered=[];
+}
 function exportCSV(){
  const rows=[["تاریخ و زمان شمسی","میز","نام مشتری","شماره موبایل","محصولات","تعداد اقلام","مبلغ تومان","پرداخت","وضعیت سفارش","توضیحات"]];
  filtered.forEach(o=>rows.push([new Date(o.created_at).toLocaleString("fa-IR-u-ca-persian"),o.cafe_tables?.name||o.cafe_tables?.table_number||"",o.table_sessions?.customer?.full_name||"",o.table_sessions?.customer?.phone||"",(o.order_items||[]).map(i=>i.product_name).join(" | "),(o.order_items||[]).reduce((a,i)=>a+Number(i.quantity||0),0),o.total_toman,o.table_sessions?.status==="closed"?"تسویه‌شده":"باز",o.status,o.notes||""]));
@@ -153,7 +165,7 @@ async function start(){
  try{if(!await isAdmin()){await db.auth.signOut();showLogin();$("loginMessage").textContent="این حساب دسترسی مدیر ندارد.";return}showDashboard();await loadData()}catch(e){console.error(e);showLogin();$("loginMessage").textContent="بررسی دسترسی مدیر ناموفق بود."}
 }
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginButton").disabled=true;$("loginMessage").textContent="در حال ورود...";const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});$("loginButton").disabled=false;if(error){$("loginMessage").textContent="ورود ناموفق بود؛ ایمیل و رمز عبور را بررسی کنید.";return}await start()});
-$("refresh").onclick=loadData;$("apply").onclick=applyFilter;
+$("refresh").onclick=loadData;$("clearView").onclick=clearReportView;$("apply").onclick=applyFilter;
 $("closePeriod").onclick=()=>{if(!filtered.length){$("message").textContent="در این بازه اطلاعاتی برای گزارش وجود ندارد.";return}window.print();};
 $("allDates").onclick=()=>{$("fromDate").value="";$("toDate").value="";applyFilter()};$("export").onclick=exportCSV;
 $("logout").onclick=async()=>{await db.auth.signOut();showLogin()};
