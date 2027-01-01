@@ -44,6 +44,11 @@ button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:12px 15px
 .settle:disabled{opacity:.55;cursor:wait}
 .empty{text-align:center;background:white;border:1px dashed #ccd8cd;padding:32px 16px;border-radius:14px;color:var(--muted);line-height:2}
 .error{color:var(--red)}
+.modal-backdrop{position:fixed;inset:0;background:#14251dcc;display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+.modal{width:min(100%,430px);background:#fff;border-radius:18px;padding:20px;box-shadow:0 20px 70px #0003}
+.modal h2{margin:0 0 8px}.modal input{width:100%;margin:7px 0 12px}
+.modal-actions{display:flex;gap:9px;margin-top:12px}.modal-actions button{flex:1}
+.modal-note{font-size:11px;color:var(--muted);line-height:1.8}
 @media(min-width:680px){.sessions{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.table-name{font-size:25px}.session{padding:14px}.amount{font-size:17px}.settle{padding:12px 10px}}
 </style>
@@ -79,7 +84,7 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 const fa=n=>new Intl.NumberFormat("fa-IR").format(Number(n)||0);
 const money=n=>fa(n)+" تومان";
-let channel=null,loading=false;
+let channel=null,loading=false,pendingSessionId=null,pendingButton=null;
 function message(id,text){$(id).textContent=text}
 function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function showLogin(){ $("dashboard").classList.add("hidden"); $("loginPanel").classList.remove("hidden") }
@@ -116,20 +121,38 @@ async function loadSessions(){
   $("sessions").innerHTML='<div class="empty error">دریافت صورت‌حساب‌ها ناموفق بود. ساختار ارتباط میزها یا دسترسی صندوق را بررسی کنید.</div>';
  }finally{loading=false}
 }
-async function settleSession(id,button){
- if(!confirm("پس از تسویه، این میز بسته می‌شود و برای سفارش بعدی آزاد خواهد شد. تسویه را تأیید می‌کنید؟"))return;
+function settleSession(id,button){
+ pendingSessionId=id;pendingButton=button;
+ $("customerName").value="";$("customerPhone").value="";$("customerError").textContent="";
+ $("customerModal").classList.remove("hidden");$("customerPhone").focus();
+}
+function closeCustomerModal(){
+ $("customerModal").classList.add("hidden");pendingSessionId=null;pendingButton=null;
+}
+$("cancelCustomer").addEventListener("click",closeCustomerModal);
+$("customerModal").addEventListener("click",e=>{if(e.target.id==="customerModal")closeCustomerModal()});
+$("customerForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ if(!pendingSessionId||!pendingButton)return;
+ const phone=$("customerPhone").value.replace(/[^0-9]/g,"");
+ if(phone.length<10||phone.length>15){$("customerError").textContent="شماره موبایل معتبر وارد کنید.";return}
+ const id=pendingSessionId,button=pendingButton;
+ $("confirmCustomer").disabled=true;$("confirmCustomer").textContent="در حال ثبت...";
  button.disabled=true;button.textContent="در حال تسویه...";
  try{
-  const {data,error}=await db.rpc("settle_table_session",{p_session_id:id});
+  const {data,error}=await db.rpc("settle_table_session_with_customer",{
+   p_session_id:id,p_customer_name:$("customerName").value.trim()||null,p_customer_phone:phone
+  });
   if(error)throw error;
-  message("statusMessage","تسویه با موفقیت ثبت شد. مبلغ ثبت‌شده: "+money(data));
+  closeCustomerModal();
+  message("statusMessage","اطلاعات مشتری ثبت و تسویه انجام شد. مبلغ: "+money(data));
   await loadSessions();
  }catch(error){
-  console.error("Settlement error:",error);
-  alert("تسویه ثبت نشد. لطفاً وضعیت اتصال و دسترسی نقش صندوق را بررسی کنید.");
+  console.error("Customer settlement error:",error);
+  $("customerError").textContent="ثبت اطلاعات یا تسویه انجام نشد. ابتدا اسکریپت راه‌اندازی مشتریان را در Supabase اجرا کنید.";
   button.disabled=false;button.textContent="تسویه شد";
- }
-}
+ }finally{$("confirmCustomer").disabled=false;$("confirmCustomer").textContent="ثبت اطلاعات و تسویه"}
+});
 function subscribe(){
  if(channel)db.removeChannel(channel);
  channel=db.channel("cashier-live-sessions")
